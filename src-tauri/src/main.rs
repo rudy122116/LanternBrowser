@@ -5,6 +5,7 @@ mod adblock;
 mod downloads;
 mod files;
 mod filter_cache;
+#[cfg_attr(windows, path = "windows_flyout.rs")]
 mod flyout;
 mod popup;
 mod settings;
@@ -40,6 +41,7 @@ enum Msg {
     Update(Box<updater::Event>),
     Chrome(String),
     Suggestions(u64, Vec<String>),
+    #[cfg(not(windows))]
     Panel(u64, String),
     Page(u64, V),
     Load(u64, bool),
@@ -199,7 +201,7 @@ impl App {
         self.cache = prep.data;
         self.policy.borrow_mut().rules = prep.rules;
         self.initial_options = Some(prep.options);
-        let info = json!({"nativeFlyouts":true,"private":self.private,"version":env!("CARGO_PKG_VERSION"),"engine":wry::webview_version().unwrap_or_default(),"hasLocal":prep.local});
+        let info = json!({"nativeFlyouts":!cfg!(windows),"clipFlyouts":cfg!(windows),"private":self.private,"version":env!("CARGO_PKG_VERSION"),"engine":wry::webview_version().unwrap_or_default(),"hasLocal":prep.local});
         self.shell.evaluate_script(&format!(
             "window.receive(['init',{},'{}',{}])",
             prep.state,
@@ -498,6 +500,9 @@ impl App {
         v.set_visible(false)?;
         acceleration(&v, p["gpu"] != false);
         v.zoom(p["zoom"].as_f64().unwrap_or(100.).clamp(50., 200.) / 100.)?;
+        if (self.active == id || self.peer == id) && self.views.contains_key(&id) {
+            self.flyout.clear();
+        }
         if url == "about:blank" {
             self.views.insert(id, v);
             return Ok(());
@@ -903,6 +908,7 @@ impl App {
                     ]]
                 ]))?;
             }
+            #[cfg(not(windows))]
             Msg::Panel(instance, text) => self.panel_message(instance, &text)?,
             Msg::Suggestions(id, items) => {
                 let p = &self.policy.borrow().prefs;
@@ -1183,6 +1189,7 @@ impl App {
                         #[cfg(not(target_os = "windows"))]
                         self.waiting.remove(&id);
                         if self.peer == id {
+                            self.flyout.clear();
                             self.peer = 0;
                         }
                         if self.active == id {

@@ -3097,21 +3097,45 @@ main {
   position: relative;
 }
 #bar [data-act="transfers"].running {
+  position: relative;
   color: var(--accent);
 }
-#bar [data-act="transfers"].running:after {
-  content: "";
+#bar .running .transferMeter {
+  display: block;
   position: absolute;
-  bottom: 0;
+  pointer-events: none;
+  bottom: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
   height: 3px;
-  left: 5px;
-  right: 5px;
   border-radius: 4px;
-  background: linear-gradient(
-    to right,
-    currentColor var(--done),
-    var(--line) var(--done)
-  );
+  background: color-mix(in srgb, currentColor 30%, transparent);
+  overflow: hidden;
+}
+#bar .transferMeter i {
+  display: block;
+  height: 100%;
+  width: var(--done);
+  min-width: 2px;
+  background: currentColor;
+  border-radius: 4px;
+}
+@keyframes transferBusy {
+  to {
+    transform: translateX(126%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #bar .transferMeter.unknown i {
+    animation: transferBusy 0.85s ease-in-out infinite alternate;
+  }
+}
+body[data-clip-flyouts][data-mirror="pop"] > #pop,
+body[data-clip-flyouts][data-mirror="suggest"] > #suggest {
+  animation: none !important;
+  transform: none !important;
+  background-color: rgb(var(--sheet)) !important;
 }
 :is(#pop:has(#transferList), .leavingDownloads) {
   width: min(365px, 94vw);
@@ -4812,6 +4836,8 @@ body:not(.linux):not(.mac) #lights {
    shell copy measurable for layout and accessibility. */
 body[data-native-flyouts][data-mirror="pop"] > #pop,
 body[data-native-flyouts][data-mirror="suggest"] > #suggest {
+  animation: none !important;
+  transform: none !important;
   opacity: 0 !important;
   pointer-events: none;
 }

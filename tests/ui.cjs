@@ -3,6 +3,7 @@ const path = require("node:path");
 for (const [file, packed] of [
   ["production", true],
   ["search", true],
+  ["overlays", true],
   ["popup", true],
   ["updates", true],
   ["toolbar", true],

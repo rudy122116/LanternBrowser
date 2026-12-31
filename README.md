@@ -9,19 +9,19 @@ Lantern pairs a customizable toolbar and start page with the web engine already 
 
 ## Downloads
 
-**Version 3.9.0** · [Verify SHA-256 checksums](downloads/3.9.0/SHA256SUMS.txt)
+**Version 3.9.1** · [Verify SHA-256 checksums](downloads/3.9.1/SHA256SUMS.txt)
 
 | Platform | Download | Installation |
 | --- | --- | --- |
-| Windows x64 | [Windows installer (.exe)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/3.9.0/Lantern-Setup-3.9.0-x64.exe) | Close Lantern, run Setup, then launch from Start. Requires [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). |
-| macOS 12+ · Apple silicon and Intel | [Universal disk image (.dmg)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/3.9.0/Lantern-3.9.0-universal.dmg) | Open the image, drag Lantern into Applications, then eject the image. |
-| Source | [Source archive (.zip)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/3.9.0/Lantern-3.9.0.zip) | Extract the archive and follow the [build guide](GUIDE.md#building-from-the-archive). |
+| Windows x64 | [Windows installer (.exe)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/3.9.1/Lantern-Setup-3.9.1-x64.exe) | Close Lantern, run Setup, then launch from Start. Requires [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). |
+| macOS 12+ · Apple silicon and Intel | [Universal disk image (.dmg)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/3.9.1/Lantern-3.9.1-universal.dmg) | Open the image, drag Lantern into Applications, then eject the image. |
+| Source | [Source archive (.zip)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/3.9.1/Lantern-3.9.1.zip) | Extract the archive and follow the [build guide](GUIDE.md#building-from-the-archive). |
 
 > **Development builds.** The Windows installer is unsigned. The Mac app is ad hoc signed and has no Apple notarization. Both packages were cross-built on Linux and checked for integrity. Native installation and real provider sign-in still need testing.
 
 ## Updating Lantern
 
-**Install 3.9.0 once using the downloads above.** Older versions cannot check for updates. From this version on, go to **Settings → About Lantern → Check for updates**. You can enable a check at startup. Downloads require a click. After verification, use **Show in folder**, close Lantern and install the new version. [How updates work](PUBLISHING.md)
+If you use a version older than 3.9.0, install the current version manually once. Otherwise, go to **Settings → About Lantern → Check for updates**. You can enable a check at startup. Downloads require a click. After verification, use **Show in folder**, close Lantern and install the new version. [How updates work](PUBLISHING.md)
 
 **Settings → Security → Disable website JavaScript** reloads open sites and resets their back history. Save your work first.
 

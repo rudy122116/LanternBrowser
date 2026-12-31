@@ -30,7 +30,12 @@ window.retire=()=>{
 };
 document.addEventListener("click",e=>{
   const button=e.target.closest("button");
-  if(button&&!button.disabled)notify([...document.querySelectorAll("button")].indexOf(button));
+  if(button&&!button.disabled)notify([...document.querySelectorAll('button,input[type="checkbox"],option')].indexOf(button));
+});
+document.addEventListener("change",e=>{
+  const control=e.target.matches("select")?e.target.selectedOptions[0]:e.target;
+  const index=[...document.querySelectorAll('button,input[type="checkbox"],option')].indexOf(control);
+  if(index>=0)notify(index);
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")notify(-1)});
 window.ipc.postMessage("ready");

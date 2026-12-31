@@ -1168,10 +1168,21 @@ function renderTransfers() {
       )
     : 0;
   button.classList.toggle("running", !!active.length);
-  button.style.setProperty(
-    "--done",
-    known ? Math.max(3, percent) + "%" : "100%",
-  );
+  let meter = button.querySelector(".transferMeter");
+  if (active.length) {
+    if (!meter) {
+      meter = document.createElement("span");
+      meter.className = "transferMeter";
+      meter.setAttribute("aria-hidden", "true");
+      meter.append(document.createElement("i"));
+      button.append(meter);
+    }
+    meter.classList.toggle("unknown", !known);
+    meter.style.setProperty(
+      "--done",
+      known ? Math.max(4, percent) + "%" : "44%",
+    );
+  } else meter?.remove();
   button.title = active.length
     ? active.length + " downloading" + (known ? " · " + percent + "%" : "")
     : "Downloads";
@@ -1258,7 +1269,8 @@ function renderTransfers() {
         : "Calculating speed…"
       : "";
   }
-  floating.position($("#pop"));
+  if (!document.body.hasAttribute("data-clip-flyouts"))
+    floating.position($("#pop"));
 }
 function transferPanel() {
   return (

@@ -2,7 +2,7 @@
   "name": "lantern-browser",
   "private": true,
   "license": "SEE LICENSE IN LICENSE.txt",
-  "version": "3.9.0",
+  "version": "3.9.1",
   "scripts": {
     "installer": "Windows\\Build-Installer.cmd",
     "start": "cargo run --locked --manifest-path src-tauri/Cargo.toml",

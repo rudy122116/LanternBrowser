@@ -1,5 +1,12 @@
 # Lantern release notes
 
+## 3.9.1 · Toolbar panels and download progress
+
+- Keep the website visible behind toolbar menus, privacy controls and downloads.
+- Use the existing Windows toolbar for popup interaction. Show combined progress below the download icon and an activity indicator for unknown totals.
+- Reduce [popup message traffic](BENCHMARKS.md) and add regression coverage for panel visibility, dismissal and bookmarks.
+- [Downloads and checksums](downloads/3.9.1)
+
 ## 3.9.0 · GitHub updates and website security
 
 - Check GitHub manually or at startup, then download an installer with size and SHA-256 verification. Updating requires approval and manual installation.

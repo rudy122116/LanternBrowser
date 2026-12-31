@@ -1,4 +1,13 @@
-# Lantern 3.9.0 request matching
+# Lantern performance checks
+
+## 3.9.1 · Download panel traffic
+
+In an offline Chromium shell test, the Windows popup messages went from 11 messages (75,976 bytes) on 3.9.0 to 3 messages (226 bytes) on 3.9.1. The test opened Downloads over a simulated site and sent ten progress batches for fourteen downloads, waiting two animation frames between batches. Sizes count UTF-8 bytes for the JSON array of outgoing float messages only. The new Windows path sends panel bounds and corner radius when geometry changes. Earlier builds serialized the full panel on each update.
+
+The general shell benchmark had mixed timings across two runs per version. Repeated actions improved, home menu timings rose, and switching tabs remained near 1 ms. These are isolated UI tests in a Linux environment. They do not measure native WebView rendering or Speedometer performance.
+
+## 3.9.0 · Request matching
+
 
 Five paired Linux runs over 500,000 lookups each, with eight repeating hostnames, a path-specific rule and 62,500 matching requests per pass. The test compares the uncached ruleset decision with the bounded host cache in the same process. The application crate used optimization level 3.
 

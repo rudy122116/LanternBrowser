@@ -788,11 +788,19 @@ function revealCurrent() {
       ?.scrollIntoView({ block: "nearest", inline: "nearest" });
   });
 }
+function livePanel() {
+  return (
+    popup === "transfers" ||
+    (!!current?.url &&
+      ["menu", "shield", "dark", "context", "prompt", "tab"].includes(popup))
+  );
+}
 function layout(reuseHeight = false) {
   if (!reuseHeight || !toolbarHeight) toolbarHeight = $("header").offsetHeight;
   const peer = pair?.find((t) => t !== current);
   const downloadsOpen = popup === "transfers";
-  const hide = busy() && !downloadsOpen;
+  const live = livePanel();
+  const hide = busy() && !live;
   send(
     "show",
     hide || !current.url ? 0 : current.id,
@@ -802,9 +810,10 @@ function layout(reuseHeight = false) {
     pair?.[1] === current,
     p.splitRatio,
     0,
-    downloadsOpen || document.activeElement === field,
+    live || document.activeElement === field,
   );
   if (downloadsOpen) floating.position($("#pop"));
+  else if (live) floating.mirror($("#pop"));
 }
 const tabNodes = new Map(),
   tabsById = new Map();
@@ -988,7 +997,7 @@ function draw(reuseHeight = false) {
 }
 let recentlyClosed = [],
   engineVersion = "",
-  version = "3.9.0",
+  version = "3.9.1",
   noteTimer;
 const logoHTML =
   '<svg class="brand" role="img" aria-label="Lantern" viewBox="0 0 128 128" style="stroke:none"><rect width="128" height="128" rx="31" fill="#15161b"/><g fill="#ffae45"><path d="M47 41V31a17 17 0 0 1 34 0v10h-5V31a12 12 0 0 0-24 0v10zM46 38h3v-6h30v6h3l11 9q2 4-3 4H37q-5 0-3-4zM41 54h6l-8 28 6 13h-6l-6-13zm46 0h-6l8 28-6 13h6l6-13zM39 97h50q3 0 4 3l3 6q1 4-4 4H36q-5 0-4-4l3-6q1-3 4-3z"/><path fill-rule="evenodd" d="M51 54h26l7 27-6 12H50l-6-12zm13 6-3 10-11 3 11 3 3 11 3-11 11-3-11-3z"/></g></svg>';
@@ -1458,13 +1467,16 @@ const floating = (() => {
           ),
         ) + "px",
     });
+    mirror(el);
+  }
+  function mirror(el) {
     if (!current.url) return hide(el);
     document.body.dataset.mirror = el.id;
     pending = el;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       pending = null;
-      if (el.hidden || !current.url || (downloads && popup !== "transfers"))
+      if (el.hidden || !current.url || (el.id === "pop" && !livePanel()))
         return;
       const rect = el.getBoundingClientRect(),
         root = document.documentElement;
@@ -1476,32 +1488,46 @@ const floating = (() => {
         y: Math.round(rect.top),
         w: Math.ceil(rect.width),
         h: Math.ceil(rect.height),
-        html: el.outerHTML,
-        theme: root.className,
-        style: root.style.cssText,
-        lang: root.lang,
-        classes: document.body.className,
-        motion: motion(),
+        ...(document.body.hasAttribute("data-clip-flyouts")
+          ? {
+              radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0,
+            }
+          : {
+              html: el.outerHTML,
+              theme: root.className,
+              style: root.style.cssText,
+              lang: root.lang,
+              classes: document.body.className,
+              motion: motion(),
+            }),
       });
     });
   }
   function action(id, index) {
     if (!target || target.hidden || id !== serial || pending) return;
     if (index === -1) return outside();
-    target.querySelectorAll("button")[index]?.click();
+    const control = target.querySelectorAll(
+      'button,input[type="checkbox"],option',
+    )[index];
+    if (control?.tagName === "OPTION") {
+      const select = control.parentElement;
+      select.selectedIndex = control.index;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    } else control?.click();
   }
   function outside() {
     completion.close();
     if (current.url && document.activeElement !== field)
       field.value = displayAddress();
-    if (popup === "transfers") dismiss();
+    if (livePanel()) dismiss(true);
   }
   document.addEventListener(
     "pointerdown",
     (e) => {
       if (
-        popup === "transfers" &&
-        !e.target.closest('#pop,[data-act="transfers"]')
+        livePanel() &&
+        !e.target.closest("#pop") &&
+        e.target.closest("[data-act]")?.dataset.act !== popup
       )
         dismiss();
       if (!e.target.closest("#suggest,#url,#homeSearch")) completion.close();
@@ -1510,6 +1536,7 @@ const floating = (() => {
   );
   window.addEventListener("resize", () => {
     if (popup === "transfers") position($("#pop"));
+    else if (livePanel()) mirror($("#pop"));
     if (!$("#suggest").hidden) position($("#suggest"));
   });
   $("main").addEventListener(
@@ -1520,7 +1547,16 @@ const floating = (() => {
     },
     { passive: true },
   );
-  return { animate, hide, position, action, outside };
+  new ResizeObserver(() => {
+    if (
+      document.body.hasAttribute("data-clip-flyouts") &&
+      livePanel() &&
+      current.url &&
+      !$("#pop").hidden
+    )
+      mirror($("#pop"));
+  }).observe($("#pop"));
+  return { animate, hide, position, mirror, action, outside };
 })();
 
 const completion = (() => {
@@ -2795,7 +2831,8 @@ function tabMenu(t, e) {
   menuTab = t;
   popup = "tab";
   const el = $("#pop");
-  el.hidden = $("#backdrop").hidden = false;
+  el.hidden = false;
+  $("#backdrop").hidden = livePanel();
   el.innerHTML =
     action("new", "New Tab", "new") +
     (t !== current && t.url && current.url
@@ -2930,8 +2967,8 @@ function go(u, newTab = false) {
 }
 function retirePanel() {
   completion.close();
+  floating.hide($("#pop"));
   if (popup === "transfers") {
-    floating.hide($("#pop"));
     floating.animate($("#pop"), true);
     $("#pop").removeAttribute("style");
   }
@@ -2939,6 +2976,7 @@ function retirePanel() {
 function dismiss(unchanged = false) {
   retirePanel();
   const menuOpen = popup === "menu";
+  const simpleClose = livePanel() && current?.url;
   panes.clear();
   if ($("#pop").firstChild) $("#pop").replaceChildren();
   $("#pop").classList.remove("editor", "quick");
@@ -2946,7 +2984,7 @@ function dismiss(unchanged = false) {
   popup = "";
   if (!$("#settings").hidden) $("#rows").replaceChildren();
   $("#pop").hidden = $("#settings").hidden = $("#backdrop").hidden = true;
-  if (unchanged === true && menuOpen) layout(true);
+  if (unchanged === true && (menuOpen || simpleClose)) layout(true);
   else draw(menuOpen);
 }
 function toggle(k, title, checked = p[k]) {
@@ -2998,7 +3036,7 @@ function pop(k, point) {
     h = here();
   popup = k;
   el.hidden = false;
-  $("#backdrop").hidden = k === "transfers";
+  $("#backdrop").hidden = livePanel();
   const option = (v, t) =>
     '<option value="' +
     v +
@@ -5167,6 +5205,10 @@ window.receive = ([kind, id, value, finished]) => {
     document.body.toggleAttribute(
       "data-native-flyouts",
       finished?.nativeFlyouts === true,
+    );
+    document.body.toggleAttribute(
+      "data-clip-flyouts",
+      finished?.clipFlyouts === true,
     );
     privateMode = finished?.private === true;
     document.documentElement.classList.toggle("incognito", privateMode);

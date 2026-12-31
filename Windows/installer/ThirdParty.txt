@@ -1,4 +1,4 @@
-Lantern 3.9.0 | Third-party software
+Lantern 3.9.1 | Third-party software
 
 The bundled blocklist includes an adaptation of AdAway default hosts by
 Kicelo, Dominik Schuermann and contributors. Hostnames were normalized,
