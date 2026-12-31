@@ -1,0 +1,51 @@
+LANTERN  |  README AND USE TERMS
+Version 1.0  |  30 December 2026
+Original creator: Rudy12
+
+You can use Lantern and build a browser of your own from its source. Give credit for the work you started with. A renamed copy of Lantern does not qualify as your own browser.
+
+1. Using Lantern
+
+You may install and run Lantern, make backup copies, study its source and change it for your own use. You may use Lantern as the starting point for a new browser and develop it privately. You do not need to redesign Lantern to use your own private build.
+
+2. Publishing a browser based on Lantern
+
+Before you upload, distribute or sell a modified browser or publish a modified source tree, meet all of these conditions.
+
+- Change most of the browser's user-facing features and overall interface design in meaningful ways. Examples include redesigning how people manage tabs, search, configure privacy and organize their Start Page. The resulting product must be substantially different from Lantern as a whole.
+
+- Use your own name, logo, icons and visual identity. Replace Lantern's product branding in the interface, installer, shortcuts, package identifiers and listing. Keep the factual attribution below.
+
+- Credit the original project in About and in the README or other distribution documentation. Use this credit or an equally clear one.
+
+Based on Lantern, originally created by Rudy12.
+
+- Identify yourself as the author of your changes and describe the main changes in your release notes or README. Include these terms with the parts of Lantern you redistribute. Preserve all applicable copyright, license and third-party notices.
+
+You may license your own additions separately. These terms continue to cover the original Lantern material in your release.
+
+3. What needs separate permission
+
+Do not reupload an unchanged or lightly edited copy as your own, even for free. Renaming files, recoloring the interface, replacing an icon, changing the version number or repackaging the installer does not meet the publication conditions. Reformatting source code or changing a large number of lines does not count by itself.
+
+Do not claim you wrote the original Lantern code, present a fork as an official Lantern release or imply that Rudy12 endorses it. Ask Rudy12 for written permission before distributing unchanged copies or using Lantern branding beyond factual credit. You may share a link to the original project instead.
+
+4. Third-party work and your rights
+
+These terms apply only to original Lantern material that Rudy12 has the right to license. Libraries, operating system components, filter lists, fonts, site icons and other third-party materials remain under their own terms. Check the third-party notices before redistributing them. These terms do not limit rights you already have under those licenses or applicable law.
+
+5. Before you browse
+
+Lantern for Windows uses Microsoft Edge WebView2. Keep the runtime and your operating system up to date. Search queries go to your selected search provider when submitted. Using Translate sends the page address to Google. Websites, external images and filter subscriptions can make network requests to their providers.
+
+Private windows use a separate temporary profile. Private browsing does not hide your activity from websites, networks or internet providers. Files you download can remain on the device. Blocking features can miss ads or trackers and can interfere with some pages.
+
+The Windows installer keeps your profile when you uninstall Lantern. On a shared device, clear browsing data separately if needed. Back up important data before changing versions.
+
+6. Warranty and acceptance
+
+Lantern is provided as is. To the extent allowed by law, its creator offers no warranty and disclaims liability for losses arising from its use. Any mandatory consumer rights still apply.
+
+Selecting "I agree" means you accept these terms. If you disagree, choose Cancel to leave setup without installing Lantern.
+
+End of Lantern terms.

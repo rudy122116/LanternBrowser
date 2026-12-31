@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2021",
+    "module": "none",
+    "strict": true,
+    "lib": ["DOM", "ES2022"],
+    "noEmitOnError": true,
+    "outDir": "ui"
+  },
+  "include": ["frontend/*.ts"]
+}

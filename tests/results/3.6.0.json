@@ -1,0 +1,468 @@
+{
+  "startup": [
+    {
+      "dir": "3.5.2",
+      "engine": "158.0.8127.0",
+      "bytes": 493334,
+      "metrics": [
+        "readyAndTwoFramesMs",
+        "usedJSBytes",
+        "embedderBytes"
+      ],
+      "median": [
+        446.66,
+        1734204,
+        1620072
+      ],
+      "samples": [
+        [
+          394.75,
+          1734204,
+          1682416
+        ],
+        [
+          446.66,
+          1734204,
+          1605784
+        ],
+        [
+          383.88,
+          1734204,
+          1620216
+        ],
+        [
+          405.75,
+          1734204,
+          1620208
+        ],
+        [
+          808.09,
+          1734204,
+          1605424
+        ],
+        [
+          461.11,
+          1734204,
+          1620072
+        ],
+        [
+          467.62,
+          1734204,
+          1605784
+        ]
+      ]
+    },
+    {
+      "dir": "3.6.0-unminified",
+      "engine": "158.0.8127.0",
+      "bytes": 299001,
+      "metrics": [
+        "readyAndTwoFramesMs",
+        "usedJSBytes",
+        "embedderBytes"
+      ],
+      "median": [
+        355.09,
+        1478732,
+        1615824
+      ],
+      "samples": [
+        [
+          304.72,
+          1478732,
+          1615488
+        ],
+        [
+          338.4,
+          1478732,
+          2075432
+        ],
+        [
+          555.39,
+          1478780,
+          2094976
+        ],
+        [
+          487.04,
+          1478732,
+          1615824
+        ],
+        [
+          382.79,
+          1478732,
+          1615504
+        ],
+        [
+          293.33,
+          1478732,
+          1615656
+        ],
+        [
+          355.09,
+          1478732,
+          1684696
+        ]
+      ]
+    },
+    {
+      "dir": "3.6.0",
+      "engine": "158.0.8127.0",
+      "bytes": 223427,
+      "metrics": [
+        "readyAndTwoFramesMs",
+        "usedJSBytes",
+        "embedderBytes"
+      ],
+      "median": [
+        273.27,
+        1476332,
+        1651552
+      ],
+      "samples": [
+        [
+          313.56,
+          1476332,
+          1609328
+        ],
+        [
+          273.27,
+          1476332,
+          1682088
+        ],
+        [
+          206.13,
+          1476332,
+          1609256
+        ],
+        [
+          408.81,
+          1476332,
+          1651552
+        ],
+        [
+          288.46,
+          1476332,
+          1682272
+        ],
+        [
+          268.97,
+          1476332,
+          1664520
+        ],
+        [
+          251.65,
+          1476332,
+          1609312
+        ]
+      ]
+    },
+    {
+      "dir": "3.6.0",
+      "engine": "158.0.8127.0",
+      "bytes": 223427,
+      "metrics": [
+        "readyAndTwoFramesMs",
+        "usedJSBytes",
+        "embedderBytes"
+      ],
+      "median": [
+        354.25,
+        1476332,
+        1609480
+      ],
+      "samples": [
+        [
+          313.76,
+          1476332,
+          1609480
+        ],
+        [
+          359.15,
+          1476332,
+          1609480
+        ],
+        [
+          407.34,
+          1476332,
+          1609072
+        ],
+        [
+          382.43,
+          1476332,
+          1609328
+        ],
+        [
+          306.42,
+          1476332,
+          1609344
+        ],
+        [
+          344.13,
+          1476332,
+          1664520
+        ],
+        [
+          354.25,
+          1476332,
+          1664784
+        ]
+      ]
+    },
+    {
+      "dir": "3.5.2",
+      "engine": "158.0.8127.0",
+      "bytes": 493334,
+      "metrics": [
+        "readyAndTwoFramesMs",
+        "usedJSBytes",
+        "embedderBytes"
+      ],
+      "median": [
+        349.1,
+        1734204,
+        1620040
+      ],
+      "samples": [
+        [
+          644.03,
+          1734204,
+          1605552
+        ],
+        [
+          349.1,
+          1734204,
+          1620040
+        ],
+        [
+          588.07,
+          1734204,
+          1656640
+        ],
+        [
+          327.52,
+          1734204,
+          1669144
+        ],
+        [
+          343.23,
+          1734204,
+          1605544
+        ],
+        [
+          280.89,
+          1734204,
+          1620136
+        ],
+        [
+          436.71,
+          1734204,
+          1605616
+        ]
+      ]
+    }
+  ],
+  "ui": [
+    {
+      "version": "3.5.2",
+      "backgroundTime": 3.7,
+      "renderedRows": 60.0,
+      "released": 0.0,
+      "backgroundOpens": 0.0,
+      "historyChars": 5500.0,
+      "saveChars": 571360.0,
+      "repeat": 3.8,
+      "ipc": 0.0,
+      "animations": 0.0,
+      "alternate": 15.7,
+      "homeMenus": 15.8,
+      "titles": 0.5,
+      "switches": 2.5,
+      "complete": 0.8,
+      "hits": 0.8
+    },
+    {
+      "version": "3.6.0",
+      "backgroundTime": 8.0,
+      "renderedRows": 12.0,
+      "released": 7.0,
+      "backgroundOpens": 0.0,
+      "historyChars": 5500.0,
+      "saveChars": 87500.0,
+      "repeat": 4.7,
+      "ipc": 0.0,
+      "animations": 0.0,
+      "alternate": 22.0,
+      "homeMenus": 27.4,
+      "titles": 0.4,
+      "switches": 5.2,
+      "complete": 1.6,
+      "hits": 5.1
+    },
+    {
+      "version": "3.6.0",
+      "backgroundTime": 3.6,
+      "renderedRows": 12.0,
+      "released": 7.0,
+      "backgroundOpens": 0.0,
+      "historyChars": 5500.0,
+      "saveChars": 87500.0,
+      "repeat": 2.0,
+      "ipc": 0.0,
+      "animations": 0.0,
+      "alternate": 7.8,
+      "homeMenus": 16.4,
+      "titles": 1.8,
+      "switches": 3.6,
+      "complete": 0.6,
+      "hits": 1.1
+    },
+    {
+      "version": "3.5.2",
+      "backgroundTime": 3.9,
+      "renderedRows": 60.0,
+      "released": 0.0,
+      "backgroundOpens": 0.0,
+      "historyChars": 5500.0,
+      "saveChars": 571360.0,
+      "repeat": 1.9,
+      "ipc": 0.0,
+      "animations": 0.0,
+      "alternate": 20.1,
+      "homeMenus": 9.8,
+      "titles": 0.7,
+      "switches": 2.2,
+      "complete": 1.2,
+      "hits": 2.3
+    },
+    {
+      "version": "3.5.2",
+      "backgroundTime": 6.9,
+      "renderedRows": 60.0,
+      "released": 0.0,
+      "backgroundOpens": 0.0,
+      "historyChars": 5500.0,
+      "saveChars": 571360.0,
+      "repeat": 7.4,
+      "ipc": 0.0,
+      "animations": 0.0,
+      "alternate": 35.2,
+      "homeMenus": 29.9,
+      "titles": 0.6,
+      "switches": 2.3,
+      "complete": 2.8,
+      "hits": 1.9
+    },
+    {
+      "version": "3.6.0",
+      "backgroundTime": 4.4,
+      "renderedRows": 12.0,
+      "released": 7.0,
+      "backgroundOpens": 0.0,
+      "historyChars": 5500.0,
+      "saveChars": 87500.0,
+      "repeat": 4.2,
+      "ipc": 0.0,
+      "animations": 0.0,
+      "alternate": 11.5,
+      "homeMenus": 8.9,
+      "titles": 0.9,
+      "switches": 1.7,
+      "complete": 0.7,
+      "hits": 1.4
+    },
+    {
+      "version": "3.6.0",
+      "backgroundTime": 3.8,
+      "renderedRows": 12.0,
+      "released": 7.0,
+      "backgroundOpens": 0.0,
+      "historyChars": 5500.0,
+      "saveChars": 87500.0,
+      "repeat": 1.9,
+      "ipc": 0.0,
+      "animations": 0.0,
+      "alternate": 7.8,
+      "homeMenus": 8.0,
+      "titles": 0.5,
+      "switches": 2.5,
+      "complete": 0.5,
+      "hits": 4.5
+    },
+    {
+      "version": "3.5.2",
+      "backgroundTime": 5.8,
+      "renderedRows": 60.0,
+      "released": 0.0,
+      "backgroundOpens": 0.0,
+      "historyChars": 5500.0,
+      "saveChars": 571360.0,
+      "repeat": 3.8,
+      "ipc": 0.0,
+      "animations": 0.0,
+      "alternate": 17.4,
+      "homeMenus": 22.5,
+      "titles": 0.5,
+      "switches": 3.2,
+      "complete": 0.7,
+      "hits": 2.7
+    },
+    {
+      "version": "3.5.2",
+      "backgroundTime": 4.1,
+      "renderedRows": 60.0,
+      "released": 0.0,
+      "backgroundOpens": 0.0,
+      "historyChars": 5500.0,
+      "saveChars": 571360.0,
+      "repeat": 4.8,
+      "ipc": 0.0,
+      "animations": 0.0,
+      "alternate": 15.7,
+      "homeMenus": 7.7,
+      "titles": 1.4,
+      "switches": 4.4,
+      "complete": 2.3,
+      "hits": 1.8
+    },
+    {
+      "version": "3.6.0",
+      "backgroundTime": 7.2,
+      "renderedRows": 12.0,
+      "released": 7.0,
+      "backgroundOpens": 0.0,
+      "historyChars": 5500.0,
+      "saveChars": 87500.0,
+      "repeat": 2.9,
+      "ipc": 0.0,
+      "animations": 0.0,
+      "alternate": 8.4,
+      "homeMenus": 13.4,
+      "titles": 1.5,
+      "switches": 1.7,
+      "complete": 1.0,
+      "hits": 1.2
+    }
+  ],
+  "preparationMedianUs": {
+    "baselineText": 2750,
+    "updatedText": 3444,
+    "cacheHit": 635,
+    "baselineRead": 709,
+    "updatedRead": 478,
+    "baselinePrepare": 2654,
+    "missPrepare": 4122,
+    "hitPrepare": 1416
+  },
+  "speedometer": [
+    {
+      "version": "3.5.2",
+      "score": 4.27,
+      "uncertainty": 0.8
+    },
+    {
+      "version": "3.6.0",
+      "score": 5.37,
+      "uncertainty": 0.59
+    }
+  ]
+}

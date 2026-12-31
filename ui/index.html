@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://images.unsplash.com; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Lantern</title><style>/*STYLE*/</style></head>
+<body inert><div id="startup" role="status">Lantern</div>
+<div id="sky"></div>
+<header>
+<div id="bar">
+<div id="navGroup"><div id="lights"><button data-act="quit" title="Close window"></button><button data-act="min" title="Minimize"></button><button data-act="max" title="Zoom"></button></div>
+<div id="left"></div>
+<div id="compact"></div></div>
+<div id="address"><div id="leading"><button title="Privacy report" data-act="shield" id="shield"></button></div><input id="url" autocomplete="off" spellcheck="false" aria-label="Address or search" placeholder="Search or enter website name"><div id="tools"></div></div>
+<div id="right"></div>
+</div>
+<div id="arrangeBar" hidden><span>Drag to rearrange, or select two buttons. Use ← and → to move.</span><button id="resetTools">Restore default</button><button id="doneTools">Done</button></div>
+<div id="privateBar" hidden><span>Incognito</span><button data-act="quit">Close private window</button></div>
+<nav id="tabs"></nav>
+<div id="splitBar" hidden></div></header>
+<div id="body">
+<section id="tabRail" hidden aria-label="Vertical tabs"><div id="railTop"></div><input id="railFind" type="search" placeholder="Filter tabs" aria-label="Filter tabs"><nav id="stack"></nav><p id="railEmpty" hidden>No matching tabs</p><div id="railBottom"></div></section>
+<aside id="libraryPanel" hidden></aside>
+<main><div id="start"></div><button id="gallery" title="Customize Start Page" data-act="gallery"></button></main>
+</div>
+<section id="suggest" role="listbox" aria-label="Search suggestions" hidden></section>
+<div id="backdrop" hidden></div><section id="pop" hidden></section>
+<section id="settings" hidden><div id="rail"><h2>Settings</h2><input placeholder="Search settings" aria-label="Search settings" id="search"><div id="cats"></div></div>
+<div id="pane"><div id="paneHead"></div><div id="rows"></div></div></section>
+<div id="toast" hidden></div>
+<input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden>
+<input type="file" id="import" accept=".json" hidden>
+<script>/*MODEL*/</script><script>/*CATALOG*/</script><script>/*HOME*/</script><script>/*RUNTIME*/</script><script>/*COAST*/</script><script>/*SHELL*/</script>
+</body></html>

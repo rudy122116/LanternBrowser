@@ -1,0 +1,209 @@
+# Lantern 3.8.2
+
+A desktop browser by **Rudy12**. Lantern uses Rust, Tao and Wry with a local HTML, TypeScript, JavaScript and CSS interface. Windows uses WebView2 and macOS uses WebKit.
+
+## Sign-in windows in 3.8.2
+
+Sites can now open a native window from a click for a sign-in or other interactive flow. Lantern leaves the original request and the return channel to the engine. A site may intentionally remove its opener. The engine can also deny a request after user activation expires. Automatic popups remain blocked.
+
+The initial destination check allows HTTPS, local development on loopback and blank windows reserved during a click. A blank window might subsequently navigate elsewhere. A user click does not establish that the destination is trustworthy. Native popup windows do not have Lantern’s full tab toolbar or guaranteed per-tab filtering after opening. Some platforms may require manually closing the window after a successful return. Providers can refuse embedded browser engines. See [Google's OAuth policy](https://developers.google.com/identity/protocols/oauth2/policies). No identity-provider or user-agent overrides are applied by this fix.
+
+Run `node tests/popup-local.cjs` and open the printed loopback address in Lantern. Test both controls. Each should open a second window. Press Return in that window and verify the first tab reports success. Stop the local test with Ctrl+C. This test uses two different local origins, with no passwords or external requests. The automated test in `tests/popup.cjs` uses intercepted test origins in Chromium and the production content script. Native installation and real provider login require verification on the target operating system.
+
+## Popup placement in 3.8.1
+
+Downloads opens directly beneath its toolbar button. The search dropdown tracks the width and position of the search field. Both can overlap the tab strip.
+
+## Search and downloads in 3.8.0
+
+Open **Settings → Search**. These options work in the address bar and the optional Start Page search field.
+
+- **Search suggestions** starts on. It matches open tabs and bookmarks locally. Choose an open tab to switch to it. When nothing matches, the search row shows the engine that will receive your query.
+- **Online suggestions** starts off. If you also enable search suggestions, Lantern sends eligible partial searches to DuckDuckGo after a 220 ms pause, even if your chosen search engine is different. DuckDuckGo can see the text sent and your IP address. Leave this off for sensitive searches. Only short phrases containing letters, digits, spaces, apostrophes or hyphens qualify. The service can be unavailable. Local matches and normal search still work.
+- **Show previous searches** starts off and works independently of live suggestions. With history enabled, it saves up to 20 distinct submitted searches locally, beginning when you turn it on. It does not import old visits. Focus the address bar to see recent searches or type to narrow them down. Use the × beside one to forget it. Turning the switch off clears this list. Previous searches and online suggestions are unavailable in private windows.
+
+Use ↑ and ↓ to choose an entry, Enter to open it and Esc to dismiss. With nothing selected, Enter submits what you typed. **To hide the whole dropdown**, switch off Search suggestions and Show previous searches. The separate history and session features can still retain search results as visited URLs. Clearing the search list alone does not remove those URLs.
+
+Click **Downloads** or use **Ctrl+J** on Windows or **⌘J** on macOS. A floating card follows the toolbar button, keeps the page at its original width and scrolls internally for long lists. Click the button again, click outside or use Esc to close. Live transfer progress requires WebView2. Bookmarks slide in from the left. Both panels respect reduced motion and the Instant animation setting.
+
+### Implementation and verification
+
+The Start Page draws these menus directly. When a website is visible, the shell sends the menu to a temporary native sibling WebView so the page can remain visible. The view returns only a render number and button index to the shell. A response for an old panel cannot activate a new one. See `src-tauri/src/flyout.rs`, `panel.html` and `suggest.rs`.
+
+`node tests/search.cjs` runs offline against the production shell and the panel template. It simulates replies from the suggestion service and the native bridge. For native testing, check the address bar over a real webpage and both fields on the Start Page, move Downloads to each side of the toolbar, try resizing during a download, and verify that the search list survives a normal relaunch and stays out of private windows. The packaged builds were cross-compiled on Linux. Native installation, window stacking and focus still need verification on Windows and macOS.
+
+## Moving toolbar buttons
+
+Drag a button onto another button. Inside one group, this reorders the buttons. Between groups, the two buttons trade places. The 13 action buttons can move between the left group, either side of the address field and the right group. The search field, tab strip and system window controls stay anchored.
+
+Right-click the toolbar or open **Settings → Icons & Toolbar → Customize toolbar** for arrangement mode. Choose two buttons to move one onto the other, or focus a button and press the left or right arrow. **Restore default** brings back the original order. Press Escape or Done to leave. Changes save immediately in a normal window. An incognito window inherits the normal layout and keeps changes only for its lifetime.
+
+## Liquid Glass
+
+Open **Settings → Display & Glass**. Enable **Liquid Glass** and press the sample. **Lens depth** changes the width of the curved edge. **Follow pointer** moves a reflection under the pointer. **Edge highlights**, **Spring strength** and **Liquid lettering** adjust the remaining effects. Solid surfaces disable glass. Reduced motion disables movement, and reduced transparency disables interactive reflections.
+
+Lantern uses the scalar spring from [rust-glass 0.5.1](https://github.com/MasterKPG/rust-glass/tree/9498b9bfe447c5d309d02ef08ca48fe99c85915c). The vendored code and MIT license are in `src-tauri/glass/`. Rust samples the press and release motion at build time and adapts the shader’s quarter-circle bevel to CSS gradient stops. The shell interpolates the motion with Web Animations. Highlights update at most once per frame on pointer movement. The application uses its existing WebView compositor. This approximation does not perform the upstream GPU renderer’s per-pixel background refraction.
+
+## Installing on macOS
+
+Use the separate `Lantern-3.8.2-universal.dmg` on macOS 12 or later. Open the image in Finder, drag Lantern into Applications, eject the disk image and launch Lantern from Applications. It contains both arm64 and x86_64 code. No developer tools are needed to copy the app.
+
+This is an ad hoc signed development build. It has no Developer ID identity or Apple notarization. Gatekeeper may block opening it. For additional information, see [Apple’s guidance for downloaded apps](https://support.apple.com/en-us/102445). A local build from the supplied source is another option.
+
+DMG SHA-256
+
+```text
+9d3bd1b0a7d25fae9df006f943b50c38c8e9797caf15c41dae70071d9e4521de
+```
+
+## Installing on Windows
+
+Close all Lantern windows before updating. For Windows x64, run `Lantern-Setup-3.8.2-x64.exe`, read the terms to the end and check the agreement box. Setup adds Start menu shortcuts under your Windows account and keeps the existing profile. The installer is unsigned. It checks for [Microsoft WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and does not change the default browser. A source build is optional.
+
+Installer SHA-256
+
+```text
+9e3acd34d9fd03554922ca15a53dfd19ffb1bf3f04f5ea5fae05a63f0606d03a
+```
+
+## Windows startup repair carried over from 3.6.1
+
+If the previous installation closed before a window appeared, exit any source build and install this version over it. Launch Lantern from the Start menu. Keep the existing profile. No Rust or Node.js installation is needed to run the installed browser.
+
+The earlier cross-compiled executable contained 65 unreachable entries in its Windows import address table. The corrected x64 package uses GNU MinGW-w64 dlltool with the GNU linker. Its 266 entries are covered by import descriptors. The Windows source build uses MSVC and the static WebView2 loader. The cross-compiled package ships the matching x64 WebView2 loader DLL alongside the application. Both use the installed Evergreen Runtime.
+
+Before packaging, the installer build runs `tools/check-windows.cjs` to validate the executable architecture, import table coverage and WebView2 loader mode. For an independent check, run `node tools/check-windows.cjs path/to/Lantern.exe` from the shared source root. These structural checks cannot verify a live Windows session.
+
+## Building from the archive
+
+Extract the entire archive and open a terminal in **Lantern**, the folder containing `package.json`. Both platforms use that same source folder. Keep the platform subfolders inside it. Install [stable Rust](https://rustup.rs/) and [Node.js LTS](https://nodejs.org/). First builds need internet access. Generated assets are included so the launchers can also build a pristine archive without Node.js.
+
+### Windows x64
+
+Install Visual Studio Build Tools with Desktop development with C++ and the Windows SDK. Use the x64 MSVC Rust toolchain. Install [NSIS 3](https://nsis.sourceforge.io/Download) for installer builds.
+
+```powershell
+npm.cmd ci
+npm.cmd start
+```
+
+After closing the development window, build the release installer with the following command.
+
+```powershell
+npm.cmd run installer
+```
+
+The installer lands in `dist`. Alternatively, `Windows/Launch-Lantern.cmd` builds the release executable once and then launches the existing copy. Run `npm.cmd run build` after source edits to refresh that copy.
+
+### macOS
+
+Install Xcode Command Line Tools with `xcode-select --install` if needed. From the extracted Lantern folder run
+
+```sh
+npm ci
+npm run assets
+bash MacOS/Launch-Lantern.command --build-only
+open MacOS/Lantern.app
+```
+
+This creates a local, ad hoc signed app for the Mac running the build. The source archive contains code. Download the separate DMG for a universal binary. The launcher reuses a built app on subsequent runs. For a rebuild, use `--rebuild`. The launcher keeps the previous build in `MacOS/Lantern.app.previous`. Move the backup aside before another rebuild.
+
+### Rebuilding the universal disk image on a Mac
+
+From the same source root, run
+
+```sh
+bash MacOS/Build-DMG.command
+```
+
+The script compiles both targets, joins them with lipo, applies an ad hoc signature and creates an HFS+ image with an Applications link using hdiutil. The result appears under `dist/`. The provided image was cross-built on Linux using the same two target architectures and checked by extracting every bundle file. The build host could not run native Finder, Gatekeeper or Windows sessions. The ad hoc bundle has no CMS certificate signature. The standalone verifier reported empty CMS fields. Both code directories, their SHA-256 page digests, the plist and signed resource hashes were independently checked.
+
+## Performance changes inherited from 3.6.0
+
+- A startup worker reads the local profile, prepares the rules, and checks for a local wallpaper. The shell can appear while that work runs. Navigation and profile writes wait for initialization. If reading the profile fails, the original state file is left intact.
+- A per-profile binary index covers the active rules. A SHA-256 key incorporates all three bundled lists, build version, OS, filter options, custom rules and downloaded data. A stale, damaged or oversized index falls back to recompilation. An incognito window never writes the index. WebKit has a separate platform rule compilation step.
+- Brand icons beyond the basic set, the Safari layout and non-English dictionaries load on demand. The privacy and content scripts run at document start in website views, outside the shell. Local release assets are bundled and minified with esbuild.
+- The Haven preview loads first. Depending on the viewport and screen density, a worker supplies medium or full WebP art. The original JPEG is kept as source artwork.
+- History, favorites and the reading list render a moving window of rows. Search bursts, scroll, resize and slider updates are coalesced. The writer merges saves with individual visits and sends explicit resets when history is cleared. Windows transfer messages omit repeated names and unchanged counters.
+- New profiles unload eligible background pages after 15 minutes. Existing preferences are respected. Pinned pages, the visible split pair, detected edits, active media and sites in Always awake are protected. Unloading pauses during tracked downloads. A discarded tab reloads its URL on selection and can lose transient page state. Change these options under Performance.
+- The release profile uses ThinLTO, one codegen unit, optimization level 3 and stripped symbols. VS Code gives rust-analyzer a separate Cargo target directory.
+
+See [BENCHMARKS.md](BENCHMARKS.md) for the 3.6.0 measurements, reproduction steps, tradeoffs and the limits of the test environment.
+
+## Source and testing
+
+- `src-tauri/` holds one shared Rust crate. Windows and WebKit request filters are selected by platform. The project uses Wry directly, so use Cargo or the provided npm scripts.
+- `frontend/model.ts` compiles to `ui/model.js`. Edit the sources in `ui/` and `frontend/`, then run `npm run assets` before using Cargo directly. The npm build, start, test and installer paths regenerate release assets automatically.
+- `ui/packed/` contains generated assets. The Rust build script embeds only supported module names. A release build contains everything needed for offline shell startup.
+- `Windows/installer/` contains the installer, terms flow and third-party notices. `MacOS/mac/` provides the app icon and bundle metadata. Both launchers use the shared root.
+- `npm test` runs the model, installer and Rust suites. `npm run test:ui` runs offline Chromium checks. For UI and benchmark tests, install Chrome or set `CHROME_PATH` to a Chromium executable.
+
+## Desktop checks before publishing
+
+1. Test a new profile, then upgrade a profile with saved tabs, custom filters and a local wallpaper. Confirm first launch, relaunch, maximize, minimize, restore and scaling changes.
+2. Test the Windows installer with and without WebView2. Check the scroll gate, Start menu, shortcuts and uninstall. On macOS, check the Dock, traffic lights, menu bar and app rebuild.
+3. Play media, edit a form and pin a tab. Check that eligible idle tabs unload and protected tabs remain available. Test download progress, cancel, complete and reopen with a known safe file.
+4. Test history search, deletion, reset and restart. Try a non-English UI, switch to Safari, open the icon picker and test private browsing with an isolated profile.
+
+## How to use it
+
+| Action | Default shortcut |
+| --- | --- |
+| Downloads | Cmd/Ctrl + J |
+| Focus the address bar | Cmd/Ctrl + L |
+| New tab | Cmd/Ctrl + T |
+| Close tab | Cmd/Ctrl + W |
+| Settings | Cmd/Ctrl + , |
+| Add or remove favorite | Cmd/Ctrl + D |
+| Reopen a closed site | Cmd/Ctrl + Shift + T |
+| Translate through Google | Cmd/Ctrl + Shift + E |
+| Search open tabs | Cmd/Ctrl + Shift + A |
+| Next or previous tab | Ctrl + Tab or Ctrl + Shift + Tab |
+| Select a tab | Ctrl + 1 through 8, or Ctrl + 9 for the last tab |
+| Bookmarks and history sidebar | Cmd/Ctrl + Shift + S |
+| Reload | Cmd/Ctrl + R |
+
+Change shortcuts under Advanced & Keys. The moon controls website colors independently of the shell theme. The shield allows ads on the current hostname. The bookmark button opens or closes the library. Use the sidebar or Command/Ctrl + D to save or remove the current page. Use the bottom-right sliders to change Start Page sections or wallpaper. Right-click a page background to translate. Shift plus right-click requests the original system menu. OS shortcuts, cross-origin frames and page scripts can take precedence.
+
+## Runtime design
+
+1. main.rs embeds the HTML, CSS and scripts at compile time. Only the local shell receives the Chrome message handler. Remote tabs have a separate message path with a per-view random prefix. Rust checks active tab identity for user actions and verifies reported tracker domains. The browser reads the page address from the native view and uses navigation events for same-document changes.
+2. window.rs uses a native title bar and sidebar vibrancy material on macOS, keeps an opaque backing surface on Windows, and uses a GtkFixed container on Linux. The active view and its optional split partner are visible. Settings and menus temporarily hide the website layer so it cannot cover shell controls. Sidebar and tab bar changes resize the view.
+3. ui/shell.js renders chrome, tabs, Start Page and Settings. ui/runtime.js handles page unloading and display controls. ui/coast.js renders the Safari theme. ui/home.js manages layouts, named setups, gallery artwork, widget logic and the filter checker. frontend/model.ts defines preferences, address parsing, search and translation. ui/content.js handles page shortcuts, the context menu, dynamic color changes, cosmetic selectors and request hooks. Native dark declarations take precedence. Cross-origin stylesheets, closed shadow roots and restrictive page policies can limit these changes.
+4. settings.rs writes JSON through temporary files in the OS configuration directory returned by ProjectDirs for org/Lantern/Lantern. The state file contains preferences, bookmarks, a configurable 10–1,000 visits, counters, seven days of aggregate block counts, widget data, Home setups and optional session URLs. Uploaded backgrounds use wallpaper.json. filters.json caches the downloaded lists. Website data uses the engine's storage facilities. Tabs share a browser profile, cookies and site storage. Separate views do not guarantee separate OS processes.
+5. The local rule parser accepts domain anchors such as `||example.org^`, exception anchors such as `@@||cdn.example.org^`, plain hostnames, single-host hosts-file entries, literal path prefixes such as `||site.example/ads/`, generic cosmetic rules such as `##.ad-container`, site-specific selectors such as `news.example##.sponsor` and matching hiding exceptions such as `news.example#@#.sponsor`. Unsupported syntax is skipped. This includes wildcards, regular expressions, rule options, scriptlets and complex selectors. This is a subset of EasyList syntax. The parser caps each hostname set at 160,000, path lines at 20,000 and selector lines at 12,000. Only subscribe to lists you trust. Custom text lists must use direct HTTPS URLs, no redirects and a combined size under 12 MB. Lists refresh at startup and when edited. Strict adds analytics hosts that may affect sites.
+6. WebKit compiles URL rules asynchronously through WKContentRuleListStore or WebKitUserContentFilterStore. WebKit output includes up to 40,000 hosts per action and 5,000 path rules. If compilation fails, Lantern keeps the previous compiled rules where available. Changes can leave a brief interval before compilation completes. WebView2 handles resource requests directly. The Rust navigation check and page hooks supplement these filters. Windows checks the WebView2 user gesture flag. WebKit requires a user gesture through its preferences. Unclaimed target=_blank links can still create tabs.
+
+## Privacy and platform limits
+
+- The default gradient and local brand icons make no background photo requests. Opening the gallery can fetch thumbnails from images.unsplash.com unless you disable online wallpaper requests in Security. Selecting a photo loads a 2400-pixel-wide Unsplash URL over a fallback gradient. The photo IDs are in ui/shell.js. Local PNG, JPEG and WebP files up to 5 MB are supported.
+- Translating sends the destination URL to Google. The optional query and fragment removal setting limits what is sent. Avoid translating confidential links. The language prompt uses the document language attribute locally. Search queries go to the configured provider. Custom lists disclose requests to the configured hosts.
+- Counts include blocked popups, navigation denials, observed page requests and WebView2 interceptions. WebKit does not report every compiled-rule hit to this implementation. Totals can undercount and are not an audit log. Counters are batched briefly before saving.
+- Most settings apply after a control is committed. Fingerprint changes require a new website tab. Hardware acceleration is adjustable only on Linux. macOS and Windows use engine defaults and show the control disabled. DNS is delegated to the platform. Changing the User-Agent rebuilds website views and loses unsaved forms and back stacks. Download handling depends on engine support. Use an existing absolute folder. Existing filenames are declined. Settings export writes to that directory, and import changes preferences only.
+- Clearing browsing data closes website tabs and asks the web engine to delete stored data. Completion can be asynchronous. It also clears Lantern history and saved session URLs. Preferences, downloads, bookmarks and counters remain.
+- The normal profile uses local plaintext JSON. Incognito uses a separate temporary profile and skips normal history and session saves. Downloaded files remain on disk. Private browsing does not hide traffic from network operators or sites, and crashes can leave temporary files behind. Test with non-sensitive data. This build has no independent security audit.
+- Downloads are streamed to disk by the web engine. Rust tracks status and metadata, without scanning the download directory or reading file bodies. The engine controls its own buffer sizes. Remote filter imports are capped and buffered. Parsed rules and preferences still require memory.
+
+## Using Lantern as a base
+
+You may use Lantern and develop your own browser privately. To publish a browser or source fork, make meaningful changes to most of its user-facing features and overall design, give it distinct branding, credit Rudy12 in About and in the documentation, and describe your changes. A renamed or recolored copy does not qualify. Unchanged redistribution needs separate written permission. Read [LICENSE.txt](LICENSE.txt) for the full terms, including third-party exceptions.
+
+
+The original Lantern video helper was informed by [uBlock Origin](https://github.com/gorhill/uBlock) and [uAssets](https://github.com/uBlockOrigin/uAssets). No upstream extension or scriptlet is redistributed. Site changes can affect filtering. See [ThirdParty.txt](Windows/installer/ThirdParty.txt) for bundled component notices.
+
+## References and credits
+
+The bundled `src-tauri/src/adaway.txt` adapts the [AdAway default blocklist](https://github.com/AdAway/adaway.github.io/blob/master/hosts.txt) by Kicelo, Dominik Schuermann and [contributors](https://github.com/AdAway/adaway.github.io/commits/master), distributed under [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). Lantern extracts and normalizes hostnames, strips local mappings and duplicate descendants and applies suffix matching. The file retains source and license information. No remote update is needed for this bundled copy.
+
+See Microsoft's [WebView2 request filtering interface](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/icorewebview2_22) and [MDN on fingerprinting](https://developer.mozilla.org/en-US/docs/Glossary/Fingerprinting).
+
+
+Haven was generated for Lantern. The remaining new backgrounds are CSS gradients. The API references are [Wry 0.53.5](https://docs.rs/wry/0.53.5/wry/struct.WebViewBuilder.html) and [WebKit content blockers](https://webkit.org/blog/3476/content-blockers-first-look/). The 63 local brand paths are from [Simple Icons 13.21.0](https://github.com/simple-icons/simple-icons/tree/13.21.0) under CC0. Trademarks belong to their respective owners. Remote photography is served by [Unsplash](https://unsplash.com/).
+
+
+## Settings references
+
+- [Mozilla — Tab preferences and settings](https://support.mozilla.org/en-US/kb/tab-preferences-and-settings)
+- [Mozilla — Firefox settings panels](https://support.mozilla.org/en-US/kb/firefox-options-preferences-and-settings)
+- [Google — Chrome performance and site exceptions](https://support.google.com/chrome/answer/12929150)
+- [Google — Zoom and reading options](https://support.google.com/chrome/answer/96810)

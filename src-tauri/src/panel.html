@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-bGFudGVybmZseW91dA=='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<style>/*CHROME*/
+html,body{background:transparent!important;margin:0!important;overflow:hidden!important;display:block!important}
+body::before,body::after{display:none!important}
+#pop,#suggest{inset:0!important;width:100%!important;height:100%!important;max-height:none!important;margin:0!important;box-shadow:none!important;animation:none!important}
+</style></head><body></body>
+<script nonce="bGFudGVybmZseW91dA==">
+let serial,animated;
+const notify=(index)=>window.ipc.postMessage(JSON.stringify([serial,index]));
+window.paint=({html,theme,style,classes,id,motion,lang})=>{
+  const list=document.getElementById("transferList"), scroll=list?.scrollTop||0;
+  const open=!document.body.firstElementChild;
+  serial=id;
+  animated=motion;
+  document.documentElement.className=theme;
+  document.documentElement.style.cssText=style;
+  document.documentElement.lang=lang;
+  document.body.className=classes;
+  document.body.innerHTML=html;
+  const next=document.getElementById("transferList");
+  if(next) next.scrollTop=scroll;
+  document.querySelector('[aria-selected="true"]')?.scrollIntoView({block:"nearest"});
+  if(open&&motion)document.body.firstElementChild.animate([{opacity:0,transform:"translateY(-5px)"},{opacity:1,transform:"none"}],{duration:motion,easing:"ease-out"});
+};
+window.retire=()=>{
+  const finish=()=>notify(-2);
+  if(!animated)return finish();
+  document.body.animate([{opacity:1},{opacity:0,transform:"translateY(-4px)"}],{duration:105,fill:"forwards"}).finished.then(finish,finish);
+};
+document.addEventListener("click",e=>{
+  const button=e.target.closest("button");
+  if(button&&!button.disabled)notify([...document.querySelectorAll("button")].indexOf(button));
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")notify(-1)});
+window.ipc.postMessage("ready");
+</script></html>
