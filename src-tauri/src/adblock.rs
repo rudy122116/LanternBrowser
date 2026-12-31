@@ -6,6 +6,10 @@ use url::Url;
 
 #[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Rules {
+    // Per-ruleset, bounded and never serialized. A path-dependent host
+    // must always go through full evaluation, even on a cache hit.
+    #[serde(skip)]
+    recent: std::cell::RefCell<std::collections::HashMap<String, bool>>,
     deny: HashSet<String>,
     // Only the small, high-frequency subset is mirrored in each WebKit JS context.
     #[cfg(not(target_os = "windows"))]
@@ -246,7 +250,21 @@ impl Rules {
         result
     }
     pub fn blocks(&self, h: &str, path: &str) -> bool {
-        matches!(self.decision(h, path), "Domain block" | "Path block")
+        if let Some(&hit) = self.recent.borrow().get(h) {
+            return hit;
+        }
+        let blocked = matches!(self.decision(h, path), "Domain block" | "Path block");
+        if h.len() <= 253
+            && (self.paths.is_empty()
+                || !suffixes(h.trim_end_matches('.')).any(|part| self.paths.contains_key(part)))
+        {
+            let mut recent = self.recent.borrow_mut();
+            if recent.len() >= 256 {
+                recent.clear()
+            }
+            recent.insert(h.to_owned(), blocked);
+        }
+        blocked
     }
     // WebView2 supplies canonical URIs. Borrow the common ASCII host and literal
     // path without allocating another URL. Defer unusual authorities, ports and
@@ -586,4 +604,67 @@ fn custom_paths_only_enter_native_filter() {
         .for_page("other.example", true)
         .to_string()
         .contains("only-native"));
+}
+
+#[cfg(test)]
+mod hot_tests {
+    use super::*;
+    #[test]
+    fn no_cross_path_or_cross_policy_decisions() {
+        let rules = Rules::compile(
+            "||test.example/ads/
+||tracker.example^
+@@||safe.tracker.example^",
+            &json!({}),
+        );
+        for _ in 0..3 {
+            assert!(!rules.blocks("a.test.example", "/safe"));
+            assert!(rules.blocks("a.test.example", "/ads/js"));
+            assert!(rules.blocks("tracker.example", "/"));
+            assert!(!rules.blocks("safe.tracker.example", "/"));
+        }
+        for i in 0..1000 {
+            rules.blocks(&format!("host{i}.example"), "/");
+        }
+        assert!(rules.recent.borrow().len() <= 256);
+        assert!(!Rules::default().blocks("tracker.example", "/"));
+    }
+    #[test]
+    #[ignore = "Run on demand to compare identical request traces"]
+    fn repeated_hosts() {
+        let rules = Rules::compile("||metrics.test^\n||site.test/ads/", &json!({}));
+        let trace = [
+            "static.cdn.example",
+            "www.site.test",
+            "images.example",
+            "metrics.test",
+            "cdn.site.example",
+            "api.shop.example",
+            "cdn.foo.example",
+            "shop.example",
+        ];
+        let mut totals = [0; 2];
+        for (i, total) in totals.iter_mut().enumerate() {
+            let start = std::time::Instant::now();
+            for n in 0..500000 {
+                let h = std::hint::black_box(trace[n % trace.len()]);
+                let hit = if i == 0 {
+                    matches!(
+                        rules.decision(h, "/images/photo.jpg"),
+                        "Domain block" | "Path block"
+                    )
+                } else {
+                    rules.blocks(h, "/images/photo.jpg")
+                };
+                *total += hit as usize;
+            }
+            println!(
+                "{} {:?}, {} hits",
+                ["uncached", "cached"][i],
+                start.elapsed(),
+                total
+            );
+        }
+        assert_eq!(totals[0], totals[1]);
+    }
 }

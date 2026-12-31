@@ -988,7 +988,7 @@ function draw(reuseHeight = false) {
 }
 let recentlyClosed = [],
   engineVersion = "",
-  version = "3.8.2",
+  version = "3.9.0",
   noteTimer;
 const logoHTML =
   '<svg class="brand" role="img" aria-label="Lantern" viewBox="0 0 128 128" style="stroke:none"><rect width="128" height="128" rx="31" fill="#15161b"/><g fill="#ffae45"><path d="M47 41V31a17 17 0 0 1 34 0v10h-5V31a12 12 0 0 0-24 0v10zM46 38h3v-6h30v6h3l11 9q2 4-3 4H37q-5 0-3-4zM41 54h6l-8 28 6 13h-6l-6-13zm46 0h-6l8 28-6 13h6l6-13zM39 97h50q3 0 4 3l3 6q1 4-4 4H36q-5 0-4-4l3-6q1-3 4-3z"/><path fill-rule="evenodd" d="M51 54h26l7 27-6 12H50l-6-12zm13 6-3 10-11 3 11 3 3 11 3-11 11-3-11-3z"/></g></svg>';
@@ -2001,6 +2001,65 @@ function uploadMark() {
   input.click();
 }
 
+// Update checks are opt-in. The native side selects the release and file.
+let releaseState = "idle",
+  releaseInfo = "",
+  releaseSize = 0;
+function releaseCard() {
+  if (privateMode || !["macos", "windows"].includes(platform)) return "";
+  const available = releaseState === "available",
+    saved = releaseState === "saved";
+  const status = {
+    idle: "Checks rudy122116/LanternBrowser on GitHub.",
+    checking: "Checking GitHub…",
+    current: "You’re up to date.",
+    available:
+      "Lantern " +
+      releaseInfo +
+      " is available · " +
+      (releaseSize / 1048576).toFixed(1) +
+      " MB",
+    downloading: "Downloading and checking SHA-256…",
+    saved:
+      "Verified " +
+      releaseInfo +
+      ". Close Lantern and run the installer from Downloads.",
+    error: releaseInfo,
+  }[releaseState];
+  const label = available
+    ? "Download update"
+    : saved
+      ? "Show in folder"
+      : "Check for updates";
+  return (
+    '<section class="updateCard" id="softwareUpdate"><div><strong>Lantern updates</strong><small role="status">' +
+    esc(status) +
+    '</small></div><button data-act="releaseAction" ' +
+    (["checking", "downloading"].includes(releaseState) ? "disabled" : "") +
+    ">" +
+    esc(tr(label)) +
+    "</button></section>"
+  );
+}
+function updateAction(auto = false) {
+  if (
+    privateMode ||
+    !["macos", "windows"].includes(platform) ||
+    ["checking", "downloading"].includes(releaseState)
+  )
+    return;
+  if (auto && (!p.checkAtStartup || releaseState !== "idle")) return;
+  if (releaseState === "saved") return send("updateFolder");
+  const download = releaseState === "available";
+  releaseState = download ? "downloading" : "checking";
+  refreshUpdate();
+  send(download ? "downloadUpdate" : "checkUpdate");
+}
+function refreshUpdate() {
+  panes.clear();
+  const card = $("#softwareUpdate");
+  if (card) card.outerHTML = releaseCard();
+}
 function about() {
   const rows = [
     ["Creator", "Rudy12"],
@@ -2035,6 +2094,7 @@ function about() {
     "<h2>Lantern</h2><p>Version " +
     esc(version) +
     " · Created by Rudy12</p></div>" +
+    releaseCard() +
     rows
       .map(
         ([k, v]) =>
@@ -3464,6 +3524,12 @@ const groups = [
       "About Lantern version creator Rudy12 Rust language engine profile credits",
       "about",
     ],
+    [
+      "checkAtStartup",
+      "Check GitHub at startup",
+      "bool",
+      "Check once after opening Lantern. Downloads always require a click.",
+    ],
   ],
   [
     ["tabs", "Tab bar", ["Compact", "Separate", "Vertical"]],
@@ -3659,6 +3725,12 @@ const groups = [
       "Block common archive downloads",
       null,
       "Includes ZIP, RAR, 7z, TAR and ISO.",
+    ],
+    [
+      "disableJs",
+      "Disable website JavaScript",
+      "bool",
+      "Reloads open sites and resets their back history. Save your work first. Some sites need scripts to sign in or display content.",
     ],
     ["disableDownloads", "Block all website downloads"],
     [
@@ -3944,6 +4016,7 @@ const searchIndex = groups.map((g, i) =>
   ),
 );
 const privateUnavailable = new Set([
+  "checkAtStartup",
   "onlineSuggest",
   "recentSearches",
   "home",
@@ -4129,6 +4202,7 @@ function toggleLibrary(bookmarks = false) {
   } else layout(true);
 }
 function act(a) {
+  if (a === "releaseAction") return updateAction();
   if (a === "arrangeTools") return toolbar.mode(true);
   switch (a) {
     case "releaseIdle":
@@ -4487,6 +4561,7 @@ function validPrefs(raw) {
     throw Error("duplicate shortcut");
   if (privateMode)
     Object.assign(clean, {
+      checkAtStartup: false,
       onlineSuggest: false,
       recentSearches: false,
       remember: false,
@@ -4543,6 +4618,7 @@ function change(e) {
     updateBar();
     rows();
   }
+  if (k === "disableJs") releasePrime();
   if (k === "warmLimit" || k === "deferBackground") prepareBackground();
   if (k === "liquidGlass" && p.liquidGlass) p.solid = false;
   if (k === "solid" && p.solid) p.liquidGlass = false;
@@ -4996,6 +5072,8 @@ function init(state, os) {
     observer.observe(header);
   }
   send("configure", p);
+  if (!privateMode && p.checkAtStartup)
+    setTimeout(() => updateAction(true), 10000);
   if (p.restore && db.session.length) {
     const selected = Math.min(db.selected || 0, db.session.length - 1);
     db.session.forEach((url, i) => add(url, p.lazyRestore && i !== selected));
@@ -5110,6 +5188,18 @@ window.receive = ([kind, id, value, finished]) => {
       }
       paintWall();
     }
+    return;
+  }
+  if (kind === "update") {
+    if (privateMode) return;
+    releaseState = id;
+    releaseInfo = value || "";
+    releaseSize = finished || 0;
+    refreshUpdate();
+    if (!$("#softwareUpdate") && id === "available")
+      notice("Lantern " + value + " available · Settings → About Lantern");
+    if (!$("#softwareUpdate") && id === "saved")
+      notice("Verified update saved in Downloads");
     return;
   }
   if (kind === "transfers") return updateTransfers(id);

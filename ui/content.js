@@ -429,10 +429,10 @@
   function shade(el, writes) {
     if (
       !(el instanceof HTMLElement) ||
+      marked.has(el) ||
       el.closest(
         "svg,video,img,canvas,iframe,picture,object,embed,style,script",
-      ) ||
-      marked.has(el)
+      )
     )
       return;
     const s = getComputedStyle(el),
@@ -579,18 +579,23 @@
       // Time-slice large documents and collapse overlapping mutation roots.
       // A TreeWalker avoids retaining a NodeList for every descendant.
       const roots = new Set();
-      let walker;
+      let walker,
+        immediateAt = -Infinity;
       function flush() {
         pendingFrame = 0;
         const writes = [],
           until = performance.now() + 4;
         let n = 0;
-        while (n < 480 && (n % 24 !== 0 || performance.now() < until)) {
+        while (n < 480 && (n % 24 > 1 || performance.now() < until)) {
           if (!walker) {
             const root = roots.values().next().value;
             if (!root) break;
             roots.delete(root);
-            if (!root.isConnected) continue;
+            n++;
+            if (!root.isConnected || marked.has(root)) continue;
+            let parent = root.parentElement;
+            while (parent && !roots.has(parent)) parent = parent.parentElement;
+            if (parent) continue;
             walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
           }
           shade(walker.currentNode, writes);
@@ -615,23 +620,18 @@
               !marked.has(el)
             )
               roots.add(el);
-        for (const root of roots)
-          for (
-            let parent = root.parentElement;
-            parent;
-            parent = parent.parentElement
-          )
-            if (roots.has(parent)) {
-              roots.delete(root);
-              break;
-            }
+        // A mutation burst may produce thousands of records before the next
+        // frame. Defer style reads and collapse overlapping roots once.
         if (!pendingFrame && roots.size) {
+          const now = performance.now();
           if (
             roots.size < 5 &&
+            now - immediateAt >= 16 &&
             [...roots].every((el) => el.childElementCount < 4)
-          )
+          ) {
+            immediateAt = now;
             flush();
-          else pendingFrame = requestAnimationFrame(flush);
+          } else pendingFrame = requestAnimationFrame(flush);
         }
       });
       observer.observe(document.documentElement, {
@@ -763,13 +763,15 @@
       };
     }
   }
-  addEventListener(
-    "pointerdown",
-    (e) => {
-      if (e.isTrusted) send("activate");
-    },
-    true,
-  );
+  // Ordinary clicks stay entirely within the site. Native code enables
+  // this listener only for split view or an overlapping browser card.
+  function activate(e) {
+    if (e.isTrusted) send("activate");
+  }
+  window.__lanternWatch = (enabled) => {
+    if (enabled) addEventListener("pointerdown", activate, true);
+    else removeEventListener("pointerdown", activate, true);
+  };
   // Only booleans about activity cross the bridge. Input values never do.
   let edited = false,
     lastMedia = false;

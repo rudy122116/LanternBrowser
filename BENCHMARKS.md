@@ -1,3 +1,14 @@
+# Lantern 3.9.0 request matching
+
+Five paired Linux runs over 500,000 lookups each, with eight repeating hostnames, a path-specific rule and 62,500 matching requests per pass. The test compares the uncached ruleset decision with the bounded host cache in the same process. The application crate used optimization level 3.
+
+| Test | Times in milliseconds | Median |
+| --- | --- | --- |
+| Uncached | 68.30, 66.51, 61.90, 62.49, 74.87 | 66.51 |
+| Cached | 24.21, 40.96, 25.30, 31.38, 39.45 | 31.38 |
+
+Run locally with `cargo test --release --manifest-path src-tauri/Cargo.toml repeated_hosts -- --ignored --nocapture`. The test excludes WebView and network costs. It does not measure overall page speed. The hosted Speedometer 3.1 page returned ERR_EMPTY_RESPONSE in the build environment. No comparable Speedometer score was obtained.
+
 # Lantern 3.6.0 performance report
 
 Compared with Lantern 3.5.2 on the same Linux build host. The numbers cover the local interface, isolated Rust preparation work and a separate Chromium page benchmark. They do not measure installed Windows or macOS startup, whole-browser RAM or network page load times.

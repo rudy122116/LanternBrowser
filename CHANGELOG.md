@@ -1,5 +1,12 @@
 # Lantern release notes
 
+## 3.9.0 · GitHub updates and website security
+
+- Check GitHub manually or at startup, then download an installer with size and SHA-256 verification. Updating requires approval and manual installation.
+- Disable website JavaScript through native WebView settings. Website tabs reload when you switch the setting.
+- Cache repeated host matches, skip unnecessary click messages and batch dark-mode changes during rapid page edits. [Performance results](BENCHMARKS.md)
+- [Downloads and checksums](downloads/3.9.0) · [Stable update manifest](updates/stable.json)
+
 ## 3.8.2 · Sign-in windows
 
 - Let a website handle a login click before routing ordinary new-tab links.

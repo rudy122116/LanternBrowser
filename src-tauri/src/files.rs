@@ -116,7 +116,9 @@ fn checked(id: u64, folder: bool) -> Result<PathBuf> {
     })
 }
 pub fn open(id: u64, folder: bool) -> Result<()> {
-    let path = checked(id, folder)?;
+    launch(&checked(id, folder)?)
+}
+pub(super) fn launch(path: &Path) -> Result<()> {
     #[cfg(windows)]
     {
         use std::os::windows::ffi::OsStrExt;

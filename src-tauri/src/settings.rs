@@ -455,6 +455,7 @@ pub fn private_state(state: &Value) -> Value {
         "denyFonts",
         "denySensors",
         "denyMultiple",
+        "disableJs",
         "denyWindows",
         "disableDownloads",
         "guardNames",

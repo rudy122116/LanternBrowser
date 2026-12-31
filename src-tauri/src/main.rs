@@ -10,6 +10,7 @@ mod popup;
 mod settings;
 mod startup;
 mod suggest;
+mod updater;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod webkit_filter;
 mod window;
@@ -36,6 +37,7 @@ enum Msg {
     RefreshDownloads,
     #[cfg(not(target_os = "windows"))]
     FileResult(Option<std::path::PathBuf>, bool),
+    Update(Box<updater::Event>),
     Chrome(String),
     Suggestions(u64, Vec<String>),
     Panel(u64, String),
@@ -168,6 +170,7 @@ struct App {
     peer: u64,
     right: bool,
     ratio: u32,
+    updater: updater::Updater,
     autocomplete: suggest::Worker,
     flyout: flyout::Flyout,
     left: u32,
@@ -453,6 +456,10 @@ impl App {
             })
             .with_back_forward_navigation_gestures(true);
         let p = &self.policy.borrow().prefs;
+        // Wry sets the native per-view WebView2, WKWebView or GTK flag before navigation.
+        if p["disableJs"] == true {
+            b = b.with_javascript_disabled();
+        }
         if let Some(ua) = p["ua"].as_str().filter(|s| !s.is_empty()) {
             b = b.with_user_agent(ua);
         }
@@ -518,6 +525,15 @@ impl App {
             self.layout_pages()?;
         }
         Ok(())
+    }
+    fn watch_clicks(&self, id: u64, on: bool) {
+        if let Some(view) = self.views.get(&id).filter(|_| id != 0) {
+            let _ = view.evaluate_script(if on {
+                "window.__lanternWatch?.(true)"
+            } else {
+                "window.__lanternWatch?.(false)"
+            });
+        }
     }
     fn apply(&self, id: u64) -> Result<()> {
         if let Some(v) = self.views.get(&id) {
@@ -651,15 +667,34 @@ impl App {
         {
             self.compile_filters();
         }
-        if old["ua"] != p["ua"] {
+        let js_changed = (old["disableJs"] == true) != (p["disableJs"] == true);
+        if js_changed || old["ua"] != p["ua"] || old["fingerprint"] != p["fingerprint"] {
+            // Include primed blank views and navigations queued for content filters.
             let pages = self
                 .views
                 .iter()
-                .map(|(&id, v)| Ok((id, v.url()?)))
-                .collect::<Result<Vec<_>>>()?;
+                .filter(|(id, _)| **id != 0)
+                .map(|(&id, v)| {
+                    let target = v.url().unwrap_or_default();
+                    #[cfg(not(target_os = "windows"))]
+                    let target = self.waiting.get(&id).cloned().unwrap_or(target);
+                    (id, target)
+                })
+                .collect::<Vec<_>>();
+            if js_changed {
+                self.flyout.clear();
+                self.views.retain(|&id, _| id == 0);
+                #[cfg(not(target_os = "windows"))]
+                self.waiting.clear();
+            }
             for (id, url) in pages {
-                if web(&url) {
-                    self.page(id, &url, self.active != id && self.peer != id)?;
+                let target = if web(&url) { &url } else { "about:blank" };
+                if let Err(e) = self.page(id, target, self.active != id && self.peer != id) {
+                    eprintln!("Tab rebuild: {e}");
+                    self.emit(json!([
+                        "notice",
+                        "A tab could not reload. Reopen it to try again."
+                    ]))?;
                 }
             }
         } else if changed
@@ -789,6 +824,11 @@ impl App {
                     match x[0].as_str().unwrap_or("") {
                         "ready" => {
                             self.apply(id)?;
+                            if (self.peer != 0 && [self.peer, self.active].contains(&id))
+                                || (self.flyout.open() && id == self.active)
+                            {
+                                self.watch_clicks(id, true);
+                            }
                             self.emit(json!(["guard", id, "ready"]))?;
                         }
                         "guard"
@@ -870,12 +910,29 @@ impl App {
                     self.emit(json!(["suggestions", id, items]))?;
                 }
             }
+            Msg::Update(event) => {
+                let response = self.updater.finish(*event);
+                self.emit(response)?;
+            }
             Msg::Chrome(raw) => {
                 let mut a: V = serde_json::from_str(&raw)?;
 
                 let id = a[1].as_u64().unwrap_or(0);
 
                 match a[0].as_str().unwrap_or("") {
+                    "updateFolder" if !self.private => self.updater.reveal()?,
+                    "checkUpdate" | "downloadUpdate" if !self.private => {
+                        let download = a[0] == "downloadUpdate";
+                        if download && self.policy.borrow().prefs["disableDownloads"] == true {
+                            self.emit(json!([
+                                "update",
+                                "error",
+                                "Downloads are disabled in Security."
+                            ]))?;
+                        } else if self.updater.start(self.proxy.clone(), download).is_err() {
+                            self.emit(json!(["update", "error", "Check for updates again."]))?;
+                        }
+                    }
                     "suggest" if !self.private => {
                         let p = &self.policy.borrow().prefs;
                         if p["suggestions"] == true && p["onlineSuggest"] == true {
@@ -887,8 +944,19 @@ impl App {
                         }
                     }
                     "cancelSuggest" => self.autocomplete.cancel(),
-                    "float" => self.show_float(a[1].take())?,
-                    "unfloat" => self.flyout.hide()?,
+                    "float" => {
+                        let first = !self.flyout.open();
+                        self.show_float(a[1].take())?;
+                        if first && self.peer == 0 {
+                            self.watch_clicks(self.active, true);
+                        }
+                    }
+                    "unfloat" => {
+                        self.flyout.hide()?;
+                        if self.peer == 0 {
+                            self.watch_clicks(self.active, false);
+                        }
+                    }
                     "openFile" | "showFolder" => files::open(id, a[0] == "showFolder")?,
                     "forgetFiles" => files::clear(),
                     "present" => self.present(),
@@ -1087,6 +1155,18 @@ impl App {
                         }
                         self.left = a[2].as_u64().unwrap_or(0) as u32;
                         if old != next {
+                            if old[1] != 0 || self.flyout.open() {
+                                for old_id in old {
+                                    if peer == 0 || !next.contains(&old_id) {
+                                        self.watch_clicks(old_id, false);
+                                    }
+                                }
+                            }
+                            if peer != 0 {
+                                for new_id in next {
+                                    self.watch_clicks(new_id, true);
+                                }
+                            }
                             self.flyout.clear();
                         }
                         self.top = a[3].as_u64().unwrap_or(0) as u32;
@@ -1351,6 +1431,7 @@ fn run() -> Result<()> {
         peer: 0,
         right: false,
         ratio: 50,
+        updater: Default::default(),
         autocomplete: Default::default(),
         flyout: Default::default(),
         left: 0,

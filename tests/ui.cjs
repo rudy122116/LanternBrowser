@@ -4,6 +4,7 @@ for (const [file, packed] of [
   ["production", true],
   ["search", true],
   ["popup", true],
+  ["updates", true],
   ["toolbar", true],
   ["player", true],
   ["privacy", true],

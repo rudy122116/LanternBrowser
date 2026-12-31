@@ -3,7 +3,7 @@
 use super::{settings, Policy};
 
 pub fn allowed(policy: &Policy, target: &str, gesture: bool) -> bool {
-    if !gesture {
+    if !gesture || policy.prefs["disableJs"] == true {
         return false;
     }
     // An SDK may synchronously reserve a blank window and navigate it later.

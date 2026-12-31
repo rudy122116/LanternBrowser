@@ -1,6 +1,16 @@
-# Lantern 3.8.2
+# Lantern 3.9.0
 
 A desktop browser by **Rudy12**. Lantern uses Rust, Tao and Wry with a local HTML, TypeScript, JavaScript and CSS interface. Windows uses WebView2 and macOS uses WebKit.
+
+## 3.9.0 · Updates, site scripts and performance
+
+Install this build manually once. Version 3.8.2 has no updater. On Windows and macOS, go to **Settings → About Lantern → Check for updates**. You can also enable **Check GitHub at startup**. This optional check runs once, ten seconds after launch. Private windows do not check. GitHub receives the network request, including your IP address. Lantern sends no history or profile data.
+
+When a newer build is available, choose **Download update**. Lantern requests the installer for your platform and compares its size and SHA-256 against the [stable manifest](https://github.com/rudy122116/LanternBrowser/blob/main/updates/stable.json). A match checks integrity against the repository. It does not authenticate the publisher independently. **Show in folder** opens the system Downloads directory. Close Lantern before installing. The updater never runs the file automatically, overwrites an existing installer or changes your default browser. If a download fails, check your connection, available disk space and whether that filename already exists. The Windows build targets x64. macOS uses the universal image.
+
+**Settings → Security → Disable website JavaScript** changes the web engine's script policy for website tabs. Save your work first. Switching it rebuilds loaded website views, resets their back history and can lose unsaved forms. Close separate sign-in windows before changing the setting. Scripts that power Lantern's own controls are separate. Many websites require JavaScript for forms, media or sign-in.
+
+The request matcher now remembers up to 256 host decisions per ruleset, without caching path-dependent decisions. Large dark-mode updates share frame work. Ordinary clicks no longer pass through the native message bridge unless a popup or split view needs them. For the release workflow, see [PUBLISHING.md](PUBLISHING.md).
 
 ## Sign-in windows in 3.8.2
 
@@ -46,24 +56,24 @@ Lantern uses the scalar spring from [rust-glass 0.5.1](https://github.com/Master
 
 ## Installing on macOS
 
-Use the separate `Lantern-3.8.2-universal.dmg` on macOS 12 or later. Open the image in Finder, drag Lantern into Applications, eject the disk image and launch Lantern from Applications. It contains both arm64 and x86_64 code. No developer tools are needed to copy the app.
+Use the separate `Lantern-3.9.0-universal.dmg` on macOS 12 or later. Open the image in Finder, drag Lantern into Applications, eject the disk image and launch Lantern from Applications. It contains both arm64 and x86_64 code. No developer tools are needed to copy the app.
 
 This is an ad hoc signed development build. It has no Developer ID identity or Apple notarization. Gatekeeper may block opening it. For additional information, see [Apple’s guidance for downloaded apps](https://support.apple.com/en-us/102445). A local build from the supplied source is another option.
 
 DMG SHA-256
 
 ```text
-9d3bd1b0a7d25fae9df006f943b50c38c8e9797caf15c41dae70071d9e4521de
+b06cf45e2bdff09eab154cd42e9451b1912b44926113f28fea1245644039855a
 ```
 
 ## Installing on Windows
 
-Close all Lantern windows before updating. For Windows x64, run `Lantern-Setup-3.8.2-x64.exe`, read the terms to the end and check the agreement box. Setup adds Start menu shortcuts under your Windows account and keeps the existing profile. The installer is unsigned. It checks for [Microsoft WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and does not change the default browser. A source build is optional.
+Close all Lantern windows before updating. For Windows x64, run `Lantern-Setup-3.9.0-x64.exe`, read the terms to the end and check the agreement box. Setup adds Start menu shortcuts under your Windows account and keeps the existing profile. The installer is unsigned. It checks for [Microsoft WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and does not change the default browser. A source build is optional.
 
 Installer SHA-256
 
 ```text
-9e3acd34d9fd03554922ca15a53dfd19ffb1bf3f04f5ea5fae05a63f0606d03a
+88c7f2b42f98e37b9a0c3d73b8b37abf65c75bf2787b77ad92fbb735588620db
 ```
 
 ## Windows startup repair carried over from 3.6.1

@@ -1081,7 +1081,7 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
     assert.equal(await page.evaluate(() => p.wall), "Alpine");
     await page.keyboard.press("Control+,");
     for (let i = 0; i < 21; i++) await page.click('[data-cat="' + i + '"]');
-    assert.equal(await page.evaluate(() => groups.flat().length), 210);
+    assert.equal(await page.evaluate(() => groups.flat().length), 212);
     await page.click('[data-cat="17"]');
     assert.equal(await page.evaluate(() => Object.keys(palettes).length), 33);
     await page.click('[data-pref="denyCamera"]');
