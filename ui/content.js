@@ -137,6 +137,8 @@
           strip(obj.playerResponse, true);
           strip(obj.player?.playerResponse, true);
           strip(obj.response?.playerResponse, true);
+          strip(obj.playerResponse?.playerResponse, true);
+          strip(obj.reelWatchEndpoint?.playerResponse, true);
           const args = obj.playerConfig?.args ?? obj.args;
           if (args && typeof args.raw_player_response === "object")
             strip(args.raw_player_response, true);
@@ -158,6 +160,12 @@
       return data;
     }
     function playerUrl(s) {
+      // Ignore video segments, images and unrelated APIs without URL parsing.
+      if (
+        typeof s === "string" &&
+        !/(?:player|playlist|get_watch|watchNext|next)/.test(s)
+      )
+        return false;
       try {
         const u = new URL(s, location.href);
         return (
@@ -224,7 +232,24 @@
         typeof value !== "string" ||
         value.length < 10 ||
         value.length > 8000000 ||
-        !marker.test(value)
+        !result ||
+        typeof result !== "object" ||
+        (rest.length > 0 && !marker.test(value))
+      )
+        return result;
+      // Inspect a bounded number of known fields on the parsed object,
+      // rather than scanning megabytes of JSON a second time.
+      if (
+        !Array.isArray(result) &&
+        !result.reelWatchEndpoint &&
+        !result.playerResponse &&
+        !result.player &&
+        !result.response &&
+        !result.playerConfig &&
+        !result.args &&
+        !result.playabilityStatus &&
+        !result.streamingData &&
+        !result.videoDetails
       )
         return result;
       return clean(result);
@@ -236,10 +261,12 @@
       const result = xhrOpen.call(this, method, url, ...rest);
       if (!cfg.block || !playerUrl(url) || hooked.has(this)) return result;
       hooked.add(this);
+      // Both XHR accessors may read the same text response.
+      let last, output;
       for (const field of ["response", "responseText"]) {
         const get = Object.getOwnPropertyDescriptor(ajax, field)?.get;
         if (!get) continue;
-        let last, output;
+
         try {
           Object.defineProperty(this, field, {
             configurable: true,
@@ -304,12 +331,12 @@
       );
       for (const button of buttons) {
         if (
+          clicked.has(button) ||
           button.disabled ||
           button.getAttribute("aria-disabled") === "true" ||
           button.closest("[hidden],[aria-hidden=true]") ||
           !button.getClientRects().length ||
-          getComputedStyle(button).visibility !== "visible" ||
-          clicked.has(button)
+          getComputedStyle(button).visibility !== "visible"
         )
           continue;
         clicked.add(button);
@@ -363,8 +390,27 @@
         watch?.disconnect();
         player = target;
         if (!player) return;
-        watch = new MutationObserver(schedule);
+        watch = new MutationObserver((changes) => {
+          // Progress-bar and volume styles mutate at video frame rate.
+          if (
+            !adActive ||
+            changes.some(
+              (c) =>
+                c.type === "childList" ||
+                c.target === player ||
+                c.attributeName !== "style" ||
+                c.target.matches(
+                  "button,.ytp-ad-skip-button-slot,.ytp-skip-ad-button__container",
+                ) ||
+                c.target.querySelector(
+                  "button.ytp-skip-ad-button,button.ytp-ad-skip-button-modern,button.ytp-ad-skip-button",
+                ),
+            )
+          )
+            schedule();
+        });
         adActive = false;
+        clicked = new WeakSet();
         observePlayer();
       }
       schedule();

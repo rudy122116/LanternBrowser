@@ -1,6 +1,12 @@
-# Lantern 3.9.1
+# Lantern 3.9.2
 
 A desktop browser by **Rudy12**. Lantern uses Rust, Tao and Wry with a local HTML, TypeScript, JavaScript and CSS interface. Windows uses WebView2 and macOS uses WebKit.
+
+## 3.9.2 · Search Tabs and player filtering
+
+Search Tabs stays above the website. Filter by title or address, use ↑ or ↓ to move through matches and Enter to switch. Escape or another click on the overview button closes the panel. Results reuse existing rows as you type.
+
+The YouTube helper now checks known player fields without a second full scan of ordinary parsed JSON, shares work between text response accessors and ignores unrelated progress updates. Added embedded-player rules and sponsored card selectors. Normal video and audio requests remain eligible for playback. Blocking depends on the ad format. The request cache can reuse exact path decisions for up to eight hosts with 32 paths each, separately from host-wide decisions. See [performance checks](BENCHMARKS.md).
 
 ## 3.9.1 · Toolbar panels
 
@@ -60,24 +66,24 @@ Lantern uses the scalar spring from [rust-glass 0.5.1](https://github.com/Master
 
 ## Installing on macOS
 
-Use the separate `Lantern-3.9.1-universal.dmg` on macOS 12 or later. Open the image in Finder, drag Lantern into Applications, eject the disk image and launch Lantern from Applications. It contains both arm64 and x86_64 code. No developer tools are needed to copy the app.
+Use the separate `Lantern-3.9.2-universal.dmg` on macOS 12 or later. Open the image in Finder, drag Lantern into Applications, eject the disk image and launch Lantern from Applications. It contains both arm64 and x86_64 code. No developer tools are needed to copy the app.
 
 This is an ad hoc signed development build. It has no Developer ID identity or Apple notarization. Gatekeeper may block opening it. For additional information, see [Apple’s guidance for downloaded apps](https://support.apple.com/en-us/102445). A local build from the supplied source is another option.
 
 DMG SHA-256
 
 ```text
-5ab842a10668b0d41b6ffb252cd7dac5b965d83cf9510a2f1ff0275990d1bf5c
+7a32b8d3c49d3c1aaf217b66330ffeceaba3a3cd5ead3be49e6d78985b58a222
 ```
 
 ## Installing on Windows
 
-Close all Lantern windows before updating. For Windows x64, run `Lantern-Setup-3.9.1-x64.exe`, read the terms to the end and check the agreement box. Setup adds Start menu shortcuts under your Windows account and keeps the existing profile. The installer is unsigned. It checks for [Microsoft WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and does not change the default browser. A source build is optional.
+Close all Lantern windows before updating. For Windows x64, run `Lantern-Setup-3.9.2-x64.exe`, read the terms to the end and check the agreement box. Setup adds Start menu shortcuts under your Windows account and keeps the existing profile. The installer is unsigned. It checks for [Microsoft WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and does not change the default browser. A source build is optional.
 
 Installer SHA-256
 
 ```text
-d141dec8e703a6721c581f5c6af745cdbec7949a59dbea3ed21c44ccf8bcb149
+548c8800c12d57c8b3b43716a085691592fdad27fabceba53262b2447963ffad
 ```
 
 ## Windows startup repair carried over from 3.6.1

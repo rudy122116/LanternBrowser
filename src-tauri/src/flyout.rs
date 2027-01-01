@@ -104,6 +104,9 @@ impl App {
         })?;
         view.evaluate_script(&format!("window.paint({panel})"))?;
         view.set_visible(true)?;
+        if panel["search"] == true {
+            view.focus()?;
+        }
         Ok(())
     }
     pub fn panel_message(&mut self, instance: u64, text: &str) -> Result<()> {

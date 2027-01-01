@@ -7,9 +7,13 @@ use url::Url;
 #[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct Rules {
     // Per-ruleset, bounded and never serialized. A path-dependent host
-    // must always go through full evaluation, even on a cache hit.
+    // can only reuse a decision for an exact matching path.
     #[serde(skip)]
     recent: std::cell::RefCell<std::collections::HashMap<String, bool>>,
+    #[serde(skip)]
+    recent_paths: std::cell::RefCell<
+        std::collections::HashMap<String, std::collections::HashMap<String, bool>>,
+    >,
     deny: HashSet<String>,
     // Only the small, high-frequency subset is mirrored in each WebKit JS context.
     #[cfg(not(target_os = "windows"))]
@@ -253,6 +257,14 @@ impl Rules {
         if let Some(&hit) = self.recent.borrow().get(h) {
             return hit;
         }
+        if let Some(&hit) = self
+            .recent_paths
+            .borrow()
+            .get(h)
+            .and_then(|entries| entries.get(path))
+        {
+            return hit;
+        }
         let blocked = matches!(self.decision(h, path), "Domain block" | "Path block");
         if h.len() <= 253
             && (self.paths.is_empty()
@@ -263,6 +275,18 @@ impl Rules {
                 recent.clear()
             }
             recent.insert(h.to_owned(), blocked);
+        } else if h.len() <= 253 && path.len() <= 180 {
+            // At most eight path-sensitive hosts and 32 paths each. Never
+            // retain query strings, and discard everything on rule changes.
+            let mut hosts = self.recent_paths.borrow_mut();
+            if hosts.len() >= 8 && !hosts.contains_key(h) {
+                hosts.clear();
+            }
+            let paths = hosts.entry(h.to_owned()).or_default();
+            if paths.len() >= 32 {
+                paths.clear();
+            }
+            paths.insert(path.to_owned(), blocked);
         }
         blocked
     }
@@ -281,6 +305,9 @@ impl Rules {
                 })
             {
                 let h = host.trim_end_matches('.');
+                if let Some(&hit) = self.recent.borrow().get(h) {
+                    return hit.then_some(h.into());
+                }
                 if self.paths.is_empty() {
                     return self.blocks(h, "/").then_some(h.into());
                 }
@@ -574,11 +601,13 @@ fn youtube_paths_do_not_block_player_or_media() {
         "https://www.youtube.com/youtubei/v1/ads/log",
         "https://m.youtube.com/pagead/adview",
         "https://www.youtube-nocookie.com/api/stats/ads",
+        "https://www.youtube-nocookie.com/youtubei/v1/player/ad_break",
     ] {
         assert!(r.blocked_target(url).is_some(), "{url}");
     }
     for url in [
         "https://www.youtube.com/youtubei/v1/player?key=test",
+        "https://www.youtube-nocookie.com/youtubei/v1/player?key=test",
         "https://www.youtube.com/watch?v=hello",
         "https://rr1.googlevideo.com/videoplayback?id=1",
         "https://notyoutube.com/pagead/test",
@@ -627,6 +656,15 @@ mod hot_tests {
             rules.blocks(&format!("host{i}.example"), "/");
         }
         assert!(rules.recent.borrow().len() <= 256);
+        for n in 0..400 {
+            let url = format!("https://{}.test.example/ads/{}?v=secret", n / 40, n);
+            assert!(rules.blocked_target(&url).is_some());
+        }
+        let cache = rules.recent_paths.borrow();
+        assert!(!cache.is_empty() && cache.len() <= 8);
+        assert!(cache
+            .values()
+            .all(|v| v.len() <= 32 && v.keys().all(|k| !k.contains('?'))));
         assert!(!Rules::default().blocks("tracker.example", "/"));
     }
     #[test]

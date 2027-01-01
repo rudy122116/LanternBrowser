@@ -6,9 +6,11 @@ body::before,body::after{display:none!important}
 #pop,#suggest{inset:0!important;width:100%!important;height:100%!important;max-height:none!important;margin:0!important;box-shadow:none!important;animation:none!important}
 </style></head><body></body>
 <script nonce="bGFudGVybmZseW91dA==">
+/*TAB_SEARCH*/
 let serial,animated;
 const notify=(index)=>window.ipc.postMessage(JSON.stringify([serial,index]));
 window.paint=({html,theme,style,classes,id,motion,lang})=>{
+  const query=document.getElementById("findTab")?.value||"";
   const list=document.getElementById("transferList"), scroll=list?.scrollTop||0;
   const open=!document.body.firstElementChild;
   serial=id;
@@ -18,6 +20,8 @@ window.paint=({html,theme,style,classes,id,motion,lang})=>{
   document.documentElement.lang=lang;
   document.body.className=classes;
   document.body.innerHTML=html;
+  const find=document.getElementById("findTab");
+  if(find){bindTabSearch(find);find.value=query;find.oninput();}
   const next=document.getElementById("transferList");
   if(next) next.scrollTop=scroll;
   document.querySelector('[aria-selected="true"]')?.scrollIntoView({block:"nearest"});

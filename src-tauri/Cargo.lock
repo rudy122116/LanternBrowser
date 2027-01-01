@@ -1157,7 +1157,7 @@ dependencies = [
 
 [[package]]
 name = "lantern-browser"
-version = "3.9.1"
+version = "3.9.2"
 dependencies = [
  "anyhow",
  "base64",

@@ -1,5 +1,12 @@
 # Lantern release notes
 
+## 3.9.2 · Tab search and video playback
+
+- Keep the page visible in Search Tabs. Filter in place and use arrow keys and Enter to select a result.
+- Reduce duplicate work for YouTube player data and skip unrelated progress-bar changes. Extend embedded-player and mobile ad filtering.
+- Reuse exact host and path decisions in a bounded in-memory cache. [Performance tests](BENCHMARKS.md)
+- [Downloads and checksums](downloads/3.9.2)
+
 ## 3.9.1 · Toolbar panels and download progress
 
 - Keep the website visible behind toolbar menus, privacy controls and downloads.

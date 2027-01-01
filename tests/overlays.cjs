@@ -97,6 +97,46 @@ const html = fs.readFileSync(
         msg.filter((m) => m[0] === "show").every((m) => m[1] > 0),
       ),
     );
+    await button("overview").click();
+    await page.waitForFunction(() => msg.some((m) => m[0] === "float"));
+    assert(await page.isHidden("#backdrop"));
+    assert(await page.isVisible("#findTab"));
+    await page.fill("#findTab", "no-such-site");
+    assert(await page.isVisible("#results p"));
+    await page.fill("#findTab", "example.test");
+    await page.keyboard.press("ArrowDown");
+    assert.equal(await page.locator("#results .focusedTab").count(), 1);
+    await page.keyboard.press("Enter");
+    assert(await page.isHidden("#pop"));
+    await button("overview").click();
+    await button("overview").click();
+    assert(await page.isHidden("#pop"));
+    assert(
+      await page.evaluate(() =>
+        msg.filter((m) => m[0] === "show").every((m) => m[1] > 0),
+      ),
+    );
+    const child = await tab(
+      fs
+        .readFileSync("src-tauri/src/panel.html", "utf8")
+        .replace("/*TAB_SEARCH*/", () =>
+          fs.readFileSync("ui/tabSearch.js", "utf8"),
+        )
+        .replace(
+          "/*CHROME*/",
+          () => html.split("<style>")[1].split("</style>")[0],
+        ),
+    );
+    await child.evaluate(() =>
+      window.paint({
+        id: 42,
+        motion: 0,
+        html: '<div id="pop"><input id="findTab"><div id="results"><button data-tab="1" data-match="first">first</button><button data-tab="2" data-match="second">second</button><p hidden>None</p></div></div>',
+      }),
+    );
+    await child.fill("#findTab", "second");
+    await child.keyboard.press("Enter");
+    assert.deepEqual(await child.evaluate(() => msg.at(-1)), [42, 1]);
     assert.deepEqual(errors, []);
     console.log(
       "Website visibility, clip geometry, download progress and bookmarks passed",

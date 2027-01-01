@@ -82,6 +82,26 @@ const { chromium } = require("playwright-core");
           text: await xhr("text"),
         };
       });
+      const reel = await page.evaluate(
+        () =>
+          JSON.parse(
+            JSON.stringify({
+              reelWatchEndpoint: {
+                playerResponse: {
+                  adPlacements: [1],
+                  streamingData: {
+                    adaptiveFormats: [
+                      { mimeType: "audio/webm" },
+                      { mimeType: "video/mp4" },
+                    ],
+                  },
+                },
+              },
+            }),
+          ).reelWatchEndpoint.playerResponse,
+      );
+      assert.equal(!!reel.adPlacements, !enabled);
+      assert.equal(reel.streamingData.adaptiveFormats.length, 2);
       assert.equal(!!early.initial.adSlots, !enabled);
       assert.equal(early.initial.videoDetails.title, "A");
       assert.deepEqual(early.normal.playerAds, [4]);

@@ -313,3 +313,13 @@ reddit.com##shreddit-ad-post
 reddit.com##.promotedlink
 reddit.com##shreddit-dynamic-ad-link
 twitch.tv##.stream-display-ad
+
+! Embedded player ad endpoints and sponsored mobile surfaces
+||youtube-nocookie.com/youtubei/v1/ads/
+||youtube-nocookie.com/youtubei/v1/player/ad_break
+||youtube-nocookie.com/youtubei/v1/ad_break
+youtube.com##ytm-promoted-sparkles-text-search-renderer
+youtube.com##ytd-promoted-sparkles-web-renderer-v2
+youtube.com##ytd-in-feed-ad-layout-renderer
+youtube.com##ytm-in-feed-ad-layout-renderer
+youtube-nocookie.com##.ytp-ad-overlay-slot

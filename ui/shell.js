@@ -792,7 +792,15 @@ function livePanel() {
   return (
     popup === "transfers" ||
     (!!current?.url &&
-      ["menu", "shield", "dark", "context", "prompt", "tab"].includes(popup))
+      [
+        "overview",
+        "menu",
+        "shield",
+        "dark",
+        "context",
+        "prompt",
+        "tab",
+      ].includes(popup))
   );
 }
 function layout(reuseHeight = false) {
@@ -997,7 +1005,7 @@ function draw(reuseHeight = false) {
 }
 let recentlyClosed = [],
   engineVersion = "",
-  version = "3.9.1",
+  version = "3.9.2",
   noteTimer;
 const logoHTML =
   '<svg class="brand" role="img" aria-label="Lantern" viewBox="0 0 128 128" style="stroke:none"><rect width="128" height="128" rx="31" fill="#15161b"/><g fill="#ffae45"><path d="M47 41V31a17 17 0 0 1 34 0v10h-5V31a12 12 0 0 0-24 0v10zM46 38h3v-6h30v6h3l11 9q2 4-3 4H37q-5 0-3-4zM41 54h6l-8 28 6 13h-6l-6-13zm46 0h-6l8 28-6 13h6l6-13zM39 97h50q3 0 4 3l3 6q1 4-4 4H36q-5 0-4-4l3-6q1-3 4-3z"/><path fill-rule="evenodd" d="M51 54h26l7 27-6 12H50l-6-12zm13 6-3 10-11 3 11 3 3 11 3-11 11-3-11-3z"/></g></svg>';
@@ -1494,6 +1502,7 @@ const floating = (() => {
             }
           : {
               html: el.outerHTML,
+              search: popup === "overview",
               theme: root.className,
               style: root.style.cssText,
               lang: root.lang,
@@ -2779,11 +2788,17 @@ function tabKey(k) {
   return false;
 }
 function overview() {
+  if (popup === "overview") return dismiss(true);
+  retirePanel();
   popup = "overview";
   const box = $("#pop");
-  $("#backdrop").hidden = box.hidden = false;
+  $("#backdrop").hidden = livePanel();
+  box.hidden = false;
+  box.classList.remove("quick", "editor");
+  box.removeAttribute("style");
   box.style.top = "46px";
-  box.style.left = Math.max(8, innerWidth - 338) + "px";
+  box.style.right = "min(28px,3vw)";
+  box.style.left = "auto";
   box.innerHTML =
     '<div class="spread"><h3>' +
     tabs.length +
@@ -2793,38 +2808,31 @@ function overview() {
     btn("new", "New tab", "new") +
     '</div><input id="findTab" type="search" placeholder="Search tabs"><div id="results"></div>';
   const find = $("#findTab");
-  function filter() {
-    const q = find.value.toLowerCase().trim();
-    $("#results").innerHTML =
-      tabs
-        .filter((t) =>
-          (t.title + " " + t.url + " " + (!t.url ? "Start Page" : ""))
-            .toLowerCase()
-            .includes(q),
-        )
-        .map(
-          (t) =>
-            '<button class="' +
-            (current === t ? "selected" : "") +
-            '" data-tab="' +
-            t.id +
-            '">' +
-            (t.url ? logo({ url: t.url }, true) : icon("home")) +
-            '<span class="clip">' +
-            esc(t.title || host(t.url) || tr("Start Page")) +
-            "</span>" +
-            (t.sleep ? " ◌" : "") +
-            "</button>",
-        )
-        .join("") || "<p>No matching tabs</p>";
-  }
-  filter();
+  $("#results").innerHTML =
+    tabs
+      .map(
+        (t) =>
+          '<button class="' +
+          (current === t ? "selected" : "") +
+          '" data-tab="' +
+          t.id +
+          '" data-match="' +
+          esc(
+            [t.title, t.url, !t.url ? "Start Page" : ""]
+              .join(" ")
+              .toLowerCase(),
+          ) +
+          '">' +
+          (t.url ? logo({ url: t.url }, true) : icon("home")) +
+          '<span class="clip">' +
+          esc(t.title || host(t.url) || tr("Start Page")) +
+          "</span>" +
+          (t.sleep ? " ◌" : "") +
+          "</button>",
+      )
+      .join("") + "<p hidden>No matching tabs</p>";
   layout();
-  find.focus();
-  find.oninput = filter;
-  find.onkeydown = (e) => {
-    if (e.key === "Enter") $("#results button")?.click();
-  };
+  bindTabSearch(find);
 }
 let menuTab;
 function tabMenu(t, e) {
@@ -2968,6 +2976,7 @@ function go(u, newTab = false) {
 function retirePanel() {
   completion.close();
   floating.hide($("#pop"));
+  if (popup === "overview") $("#pop").removeAttribute("style");
   if (popup === "transfers") {
     floating.animate($("#pop"), true);
     $("#pop").removeAttribute("style");

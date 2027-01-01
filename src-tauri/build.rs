@@ -86,7 +86,9 @@ fn main() {
         .split_once("</style>")
         .unwrap()
         .0;
-    let panel = include_str!("src/panel.html").replace("/*CHROME*/", css);
+    let panel = include_str!("src/panel.html")
+        .replace("/*CHROME*/", css)
+        .replace("/*TAB_SEARCH*/", include_str!("../ui/tabSearch.js"));
     std::fs::write(out.join("panel.html"), panel).unwrap();
     println!("cargo:rerun-if-changed=src/panel.html");
     std::fs::write(out.join("assets.rs"), modules).unwrap();

@@ -9,13 +9,13 @@ Lantern pairs a customizable toolbar and start page with the web engine already 
 
 ## Downloads
 
-**Version 3.9.1** · [Verify SHA-256 checksums](downloads/3.9.1/SHA256SUMS.txt)
+**Version 3.9.2** · [Verify SHA-256 checksums](downloads/3.9.2/SHA256SUMS.txt)
 
 | Platform | Download | Installation |
 | --- | --- | --- |
-| Windows x64 | [Windows installer (.exe)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/3.9.1/Lantern-Setup-3.9.1-x64.exe) | Close Lantern, run Setup, then launch from Start. Requires [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). |
-| macOS 12+ · Apple silicon and Intel | [Universal disk image (.dmg)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/3.9.1/Lantern-3.9.1-universal.dmg) | Open the image, drag Lantern into Applications, then eject the image. |
-| Source | [Source archive (.zip)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/3.9.1/Lantern-3.9.1.zip) | Extract the archive and follow the [build guide](GUIDE.md#building-from-the-archive). |
+| Windows x64 | [Windows installer (.exe)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/3.9.2/Lantern-Setup-3.9.2-x64.exe) | Close Lantern, run Setup, then launch from Start. Requires [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). |
+| macOS 12+ · Apple silicon and Intel | [Universal disk image (.dmg)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/3.9.2/Lantern-3.9.2-universal.dmg) | Open the image, drag Lantern into Applications, then eject the image. |
+| Source | [Source archive (.zip)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/3.9.2/Lantern-3.9.2.zip) | Extract the archive and follow the [build guide](GUIDE.md#building-from-the-archive). |
 
 > **Development builds.** The Windows installer is unsigned. The Mac app is ad hoc signed and has no Apple notarization. Both packages were cross-built on Linux and checked for integrity. Native installation and real provider sign-in still need testing.
 

@@ -36,7 +36,10 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
           )
           .replace("/*RUNTIME*/", () => file("runtime.js"))
           .replace("/*COAST*/", () => file("coast.js"))
-          .replace("/*SHELL*/", () => file("shell.js"))
+          .replace(
+            "/*SHELL*/",
+            () => file("tabSearch.js") + "\n" + file("shell.js"),
+          )
           .replace(
             "__ICON__",
             "data:image/png;base64," +
@@ -955,7 +958,8 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
     assert.equal(await multi.evaluate(() => tabs.length), 5);
     await multi.keyboard.press("Control+Shift+a");
     await multi.fill("#findTab", "apple");
-    assert.equal(await multi.locator("#results button").count(), 2);
+    assert.equal(await multi.locator("#results button:visible").count(), 2);
+    assert.equal(await multi.locator("#results button[hidden]").count(), 3);
     await multi.keyboard.press("Escape");
     await multi.click('[data-fav="1"]', { button: "right" });
     await multi.fill("#markFilter", "spotify");

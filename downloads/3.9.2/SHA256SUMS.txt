@@ -1,0 +1,3 @@
+548c8800c12d57c8b3b43716a085691592fdad27fabceba53262b2447963ffad  Lantern-Setup-3.9.2-x64.exe
+7a32b8d3c49d3c1aaf217b66330ffeceaba3a3cd5ead3be49e6d78985b58a222  Lantern-3.9.2-universal.dmg
+51af7406be440ceb575c602ec6c812dd7756299d909da625a52e46ac9110ffc2  Lantern-3.9.2.zip

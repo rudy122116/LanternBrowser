@@ -1,5 +1,11 @@
 # Lantern performance checks
 
+## 3.9.2 · Player script
+
+Run `node tests/player-bench.cjs ../old . . ../old` with the previous source tree in `../old` and CHROME_PATH set to Chromium. All network responses are local fixtures. Each batch parses twenty 483,914-character payloads and twenty sample player objects. The test checks that ad fields are removed and playable formats remain.
+
+Six page runs per version, alternating in ABBA order, gave a median of 7.10 ms for 3.9.1 and 5.95 ms for 3.9.2. The individual page medians ranged from 6.7 to 8.4 ms and from 4.9 to 7.1 ms respectively. These ranges overlap. The test does not measure video startup, network delays, native WebView rendering or Speedometer.
+
 ## 3.9.1 · Download panel traffic
 
 In an offline Chromium shell test, the Windows popup messages went from 11 messages (75,976 bytes) on 3.9.0 to 3 messages (226 bytes) on 3.9.1. The test opened Downloads over a simulated site and sent ten progress batches for fourteen downloads, waiting two animation frames between batches. Sizes count UTF-8 bytes for the JSON array of outgoing float messages only. The new Windows path sends panel bounds and corner radius when geometry changes. Earlier builds serialized the full panel on each update.

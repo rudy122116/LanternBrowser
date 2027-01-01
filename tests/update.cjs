@@ -36,7 +36,10 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
           )
           .replace("/*RUNTIME*/", () => file("runtime.js"))
           .replace("/*COAST*/", () => file("coast.js"))
-          .replace("/*SHELL*/", () => file("shell.js"))
+          .replace(
+            "/*SHELL*/",
+            () => file("tabSearch.js") + "\n" + file("shell.js"),
+          )
           .replace(
             "__ICON__",
             "data:image/png;base64," +

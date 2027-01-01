@@ -84,6 +84,7 @@ let code = [
   rt.slice(0, end),
   stats,
   packs,
+  read("tabSearch.js"),
   read("shell.js"),
 ]
   .join("\n;\n")

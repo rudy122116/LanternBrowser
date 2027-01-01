@@ -4876,3 +4876,22 @@ body[data-native-flyouts][data-mirror="suggest"] > #suggest {
     flex-wrap: wrap;
   }
 }
+#pop:has(#findTab) {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: min(80vh, calc(100vh - 60px));
+}
+#pop #findTab,
+#pop:has(#findTab) > .spread {
+  flex: none;
+}
+#pop #results {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#results button.focusedTab {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  background: var(--wash);
+}
