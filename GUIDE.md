@@ -1,10 +1,24 @@
-# Lantern 3.9.3
+# Lantern 3.10.0
 
 A desktop browser by **Rudy12**. Lantern uses Rust, Tao and Wry with a local HTML, TypeScript, JavaScript and CSS interface. Windows uses WebView2 and macOS uses WebKit.
 
+## 3.10.0 · Profiles and site apps
+
+Open **Settings → Profiles & Apps** or the three-dot menu. Your existing data stays in **Default**. Name a new profile, select **Create profile**, then **Open**. Each profile gets a separate window, settings file, bookmarks, history, session and website data store. You can rename the current named profile. One regular window per profile can write settings at a time. If it is already open, switch windows in the OS. Use a separate OS account to protect files from other people on the same computer. Download folders are shared by default.
+
+Named profiles require Windows or macOS 14 and later on the supported desktop builds. On older Macs, Default and incognito are still available. A profile starts with fresh settings. Close all profiles and site apps before installing another update.
+
+Open an HTTPS page and choose **… → Install site as app…**. Review the displayed launch address and name, then click **Install app**. The address retains the page path and drops the query and fragment to avoid saving temporary tokens. Check the path for sensitive information. A page that depends on a query or hash may open at a different route.
+
+Launch an installed site from **Profiles & Apps**, the Windows Start menu under Lantern/Apps or **~/Applications/Lantern Apps** on a Mac. Install Lantern itself first so launchers have a stable target. A system policy may block shortcut creation. If so, use **Open** in Lantern. Click the app name to return to its saved address. Site apps are compact browser windows with a visible address. They share cookies with the installing profile. They require a network connection unless the site itself supports offline use. Settings and tabs in an app window do not replace the main session. Choose **Remove** and then **Confirm** to remove a launcher while keeping website data.
+
+**Settings → Security → Enhanced fingerprint protection** restricts access to device lists, CPU and memory hints, high-entropy client hints, screen details and selected graphics and audio APIs. It overrides the standard fingerprint preference. Save work before toggling because pages reload. Games, editors and conferencing tools may need this setting off. Protection is best effort in website frames and does not change your IP address, guarantee anonymity or disguise the operating system. Restart running site apps to pick up changed profile preferences.
+
+Building this version requires Rust 1.89 or later for profile file locking. The packaged apps and OS shortcuts need native smoke testing.
+
 ## 3.9.3 · Setup recovery and in-app updates
 
-Close all Lantern windows, including private windows, and run the 3.9.3 installer once. If a previous setup failed, exit it first. On Windows, Setup waits for locked browser files, recovers missing binaries from previous backups and offers Retry with a filename. It does not force other processes to quit. The terms screen and normal OS warnings remain.
+Close all Lantern windows, including private windows, and run the 3.10.0 installer once. If a previous setup failed, exit it first. On Windows, Setup waits for locked browser files, recovers missing binaries from previous backups and offers Retry with a filename. It does not force other processes to quit. The terms screen and normal OS warnings remain.
 
 For later releases, go to **Settings → About Lantern**. Startup checks are on by default for new profiles. Existing preferences are preserved. Save any unsaved forms, finish downloads and choose **Update & close**. Lantern downloads to a new temporary directory and checks the file size and SHA-256 against the [stable manifest](https://github.com/rudy122116/LanternBrowser/blob/main/updates/stable.json) before opening Setup on Windows or the disk image on macOS. If the launcher reports failure Lantern stays open. On success, Lantern closes and the temporary files remain available to the OS installer. Finish Setup or drag the Mac app into Applications. Other open Lantern processes may need to be closed separately.
 
@@ -70,24 +84,24 @@ Lantern uses the scalar spring from [rust-glass 0.5.1](https://github.com/Master
 
 ## Installing on macOS
 
-Use the separate `Lantern-3.9.3-universal.dmg` on macOS 12 or later. Open the image in Finder, drag Lantern into Applications, eject the disk image and launch Lantern from Applications. It contains both arm64 and x86_64 code. No developer tools are needed to copy the app.
+Use the separate `Lantern-3.10.0-universal.dmg` on macOS 12 or later. Open the image in Finder, drag Lantern into Applications, eject the disk image and launch Lantern from Applications. It contains both arm64 and x86_64 code. No developer tools are needed to copy the app.
 
 This is an ad hoc signed development build. It has no Developer ID identity or Apple notarization. Gatekeeper may block opening it. For additional information, see [Apple’s guidance for downloaded apps](https://support.apple.com/en-us/102445). A local build from the supplied source is another option.
 
 DMG SHA-256
 
 ```text
-e8bed7dcbe6b7ffed6e4b796ab5c4728eb58c0204e8755795571ef2041c1d33e
+976e114d8a00186c5ce5f308b70b2ede7667f29c6ca8de102697b1ebe7e5ba52
 ```
 
 ## Installing on Windows
 
-Close all Lantern windows before updating. For Windows x64, run `Lantern-Setup-3.9.3-x64.exe`, read the terms to the end and check the agreement box. Setup adds Start menu shortcuts under your Windows account and keeps the existing profile. The installer is unsigned. It checks for [Microsoft WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and does not change the default browser. A source build is optional.
+Close all Lantern windows before updating. For Windows x64, run `Lantern-Setup-3.10.0-x64.exe`, read the terms to the end and check the agreement box. Setup adds Start menu shortcuts under your Windows account and keeps the existing profile. The installer is unsigned. It checks for [Microsoft WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and does not change the default browser. A source build is optional.
 
 Installer SHA-256
 
 ```text
-08a6984dce9ab799a4837e805fc3315563246f2d0c2e225d2eece8b5fc0aa721
+206339c32b0588c9c61701382eec51d2d05a98254abc3ab180d78268d0ef14a2
 ```
 
 ## Windows startup repair carried over from 3.6.1

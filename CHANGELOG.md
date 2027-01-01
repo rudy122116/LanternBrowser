@@ -1,5 +1,12 @@
 # Lantern release notes
 
+## 3.10.0 · Profiles, site apps and device privacy
+
+- Create, rename and open separate local browser profiles and preserve the original Default profile.
+- Install HTTPS sites as compact windows with Windows Start menu shortcuts or Mac application launchers. Remove launchers without deleting cookies.
+- Restrict access to device information under Security. Test coverage includes profile isolation, launcher URL validation, private windows and protected frames.
+- [Downloads and checksums](downloads/3.10.0)
+
 ## 3.9.3 · Setup recovery and in-app updates
 
 - Wait for locked Windows installation files, restore missing originals from backups and show a file-specific Retry prompt.

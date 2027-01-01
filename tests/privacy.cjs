@@ -8,7 +8,7 @@ const fs = require("node:fs"),
     args: ["--disable-gpu"],
   });
   try {
-    for (const mode of ["Off", "Balanced", "Strict"]) {
+    for (const mode of ["Off", "Balanced", "Strict", "Protected"]) {
       const page = await browser.newPage();
       await page.context().setOffline(true);
       const errors = [];
@@ -52,8 +52,19 @@ const fs = require("node:fs"),
             ),
           ];
         });
-        if (mode !== "Off") assert.equal(result[0], 4);
-        assert.deepEqual(result.slice(1), Array(3).fill(mode !== "Strict"));
+        if (mode === "Protected") {
+          assert.equal(result[0], undefined);
+          const devices = await frame.evaluate(() => [
+            navigator.getGamepads?.().length ?? 0,
+            typeof window.WebGLRenderingContext !== "undefined",
+          ]);
+          assert.equal(devices[0], 0);
+        }
+        if (mode !== "Off" && mode !== "Protected") assert.equal(result[0], 4);
+        assert.deepEqual(
+          result.slice(1),
+          Array(3).fill(mode !== "Strict" && mode !== "Protected"),
+        );
       }
       assert.equal(page.frames().length, 2);
       assert.deepEqual(errors, []);

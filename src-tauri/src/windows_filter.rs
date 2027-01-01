@@ -63,7 +63,10 @@ pub fn attach(
                     COREWEBVIEW2_PERMISSION_KIND_WINDOW_MANAGEMENT => "denyWindows",
                     _ => return Ok(()),
                 };
-                let denied = permissions.borrow().prefs[key] == true;
+                let policy = permissions.borrow();
+                let denied = policy.prefs[key] == true
+                    || (policy.prefs["devicePrivacy"] == true
+                        && matches!(key, "denySensors" | "denyWindows" | "denyFonts"));
                 if denied {
                     if let Ok(v3) = args.cast::<ICoreWebView2PermissionRequestedEventArgs3>() {
                         let _ = v3.SetSavesInProfile(false);

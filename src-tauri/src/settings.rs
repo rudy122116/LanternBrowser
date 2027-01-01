@@ -453,6 +453,7 @@ pub fn private_state(state: &Value) -> Value {
         "denyNotifications",
         "denyClipboard",
         "denyFonts",
+        "devicePrivacy",
         "denySensors",
         "denyMultiple",
         "disableJs",

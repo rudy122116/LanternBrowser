@@ -5,6 +5,10 @@ const $ = (q) => document.querySelector(q),
 const esc = (s) =>
   String(s ?? "").replace(/[<>&"']/g, (x) => "&#" + x.charCodeAt(0) + ";");
 const paths = {
+  profiles:
+    "M16 21v-2a6 6 0 0 0-12 0v2M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M18 5a4 4 0 0 1 0 7M21 21v-2a6 6 0 0 0-3-5",
+  installApp:
+    "M9 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5M16 2v11m-4-4 4 4 4-4",
   clock: "M12 2A10 10 0 1 1 11.99 2M12 6V12L16 14",
   transfers: "M12 3V15M7 10L12 15L17 10M4 15V20H20V15",
   ...toolsPaths,
@@ -153,7 +157,7 @@ function today() {
 let persistedHistory;
 function save() {
   if (!p.remember || !p.recentSearches) db.searches = [];
-  if (privateMode) {
+  if (privateMode || siteApp) {
     clearTimeout(noteTimer);
     clearTimeout(statsTimer);
     noteTimer = statsTimer = undefined;
@@ -1005,7 +1009,7 @@ function draw(reuseHeight = false) {
 }
 let recentlyClosed = [],
   engineVersion = "",
-  version = "3.9.3",
+  version = "3.10.0",
   noteTimer;
 const logoHTML =
   '<svg class="brand" role="img" aria-label="Lantern" viewBox="0 0 128 128" style="stroke:none"><rect width="128" height="128" rx="31" fill="#15161b"/><g fill="#ffae45"><path d="M47 41V31a17 17 0 0 1 34 0v10h-5V31a12 12 0 0 0-24 0v10zM46 38h3v-6h30v6h3l11 9q2 4-3 4H37q-5 0-3-4zM41 54h6l-8 28 6 13h-6l-6-13zm46 0h-6l8 28-6 13h6l6-13zM39 97h50q3 0 4 3l3 6q1 4-4 4H36q-5 0-4-4l3-6q1-3 4-3z"/><path fill-rule="evenodd" d="M51 54h26l7 27-6 12H50l-6-12zm13 6-3 10-11 3 11 3 3 11 3-11 11-3-11-3z"/></g></svg>';
@@ -2052,7 +2056,8 @@ let releaseUserAction = false,
   releaseInfo = "",
   releaseSize = 0;
 function releaseCard() {
-  if (privateMode || !["macos", "windows"].includes(platform)) return "";
+  if (siteApp || privateMode || !["macos", "windows"].includes(platform))
+    return "";
   const available = releaseState === "available";
   const status = {
     idle: "Checks rudy122116/LanternBrowser on GitHub.",
@@ -2129,7 +2134,7 @@ function about() {
           : "WebKitGTK",
     ],
     ["Engine version", engineVersion || "Unavailable"],
-    ["Profile", privateMode ? "Incognito · temporary" : "Local on this device"],
+    ["Profile", privateMode ? "Incognito · temporary" : identity.name],
     ["Themes", String(Object.keys(palettes).length)],
     ["Filter data", "AdAway · CC BY 3.0 · credits in README"],
     ["License information", "Simple Icons · CC0 brand marks"],
@@ -3066,6 +3071,17 @@ function pop(k, point) {
     menu: () =>
       action("new", "New Tab", "new") +
       action("privateWindow", "New incognito window", "lock") +
+      (!privateMode && !siteApp
+        ? action(
+            "profiles",
+            tr("Profiles & Apps") + " · " + identity.name,
+            "profiles",
+          ) +
+          (appAddress()
+            ? action("installApp", "Install site as app…", "installApp")
+            : "")
+        : "") +
+      (siteApp ? action("appHome", "Return to " + siteApp.name, "home") : "") +
       (recentlyClosed.length
         ? action("reopen", "Reopen Closed Tab", "history")
         : "") +
@@ -3298,6 +3314,128 @@ const languages = {
   gn: "Guarani",
   jv: "Javanese",
 };
+let identity = { id: "default", name: "Default" },
+  siteApp = null,
+  libraryBusy = false;
+let shelf = { profiles: [], apps: [], canCreate: true, message: "" };
+function appAddress() {
+  try {
+    const u = new URL(current.url);
+    if (u.protocol !== "https:" || u.username || u.password) return "";
+    u.hash = "";
+    u.search = "";
+    return u.href;
+  } catch {
+    return "";
+  }
+}
+function libraryCommand(cmd, param = "") {
+  if (privateMode || siteApp || libraryBusy) return;
+  libraryBusy = true;
+  const panel = $("#identityPanel");
+  if (panel) panel.inert = true;
+  send("libraryCommand", cmd, param, appAddress(), current.id);
+}
+function profilePanel() {
+  const url = appAddress();
+  const button = (cmd, id, text) =>
+    '<button data-identity="' +
+    cmd +
+    '" data-key-id="' +
+    esc(id) +
+    '">' +
+    esc(tr(text)) +
+    "</button>";
+  const list = shelf.profiles
+    .map((x) => {
+      const active = x.id === identity.id;
+      return (
+        '<div class="identityLine"><span class="profileIcon">' +
+        esc(Array.from(x.name)[0]?.toUpperCase()) +
+        "</span><strong>" +
+        esc(x.name) +
+        "</strong>" +
+        (active
+          ? "<small>" + esc(tr("Current")) + "</small>"
+          : button("switch", x.id, "Open")) +
+        "</div>"
+      );
+    })
+    .join("");
+  const apps = shelf.apps
+    .map(
+      (x) =>
+        '<div class="identityLine"><span class="profileIcon">' +
+        icon("home") +
+        "</span><div><strong>" +
+        esc(x.name) +
+        "</strong><small>" +
+        esc(x.url) +
+        "</small></div>" +
+        button("launch", x.id, "Open") +
+        button("remove", x.id, "Remove") +
+        "</div>",
+    )
+    .join("");
+  const installed = shelf.apps.some((x) => x.url === url);
+  const title = url ? new URL(url).hostname.replace(/^www\./, "") : "";
+  return (
+    '<section id="identityPanel" ' +
+    (libraryBusy ? "inert" : "") +
+    '><p role="status">' +
+    esc(shelf.message) +
+    "</p><h3>" +
+    esc(tr("Browser profiles")) +
+    "</h3><p>Each profile has its own sign-ins, bookmarks, settings and history. Open profiles in separate windows.</p>" +
+    list +
+    (shelf.canCreate
+      ? '<div class="identityLine"><input id="profileLabel" aria-label="Profile name" maxlength="42" placeholder="Profile name">' +
+        button("create", "", "Create profile") +
+        (identity.id === "default"
+          ? ""
+          : button("rename", "", "Rename current")) +
+        "</div>"
+      : "<p>Additional profiles require macOS 14 or newer.</p>") +
+    "<h3>" +
+    esc(tr("Site apps")) +
+    " · " +
+    esc(identity.name) +
+    "</h3><p>Apps share this profile’s website logins. Browser settings and tab changes in app windows are temporary. Removing a launcher keeps website data.</p>" +
+    (url && !installed
+      ? '<div class="appOffer"><small>' +
+        esc(url) +
+        '</small><div class="identityLine"><input id="appName" aria-label="Site app name" maxlength="42" value="' +
+        esc(title.slice(0, 42)) +
+        '">' +
+        button("install", "", "Install app") +
+        "</div></div>"
+      : url
+        ? ""
+        : "<p>Open an HTTPS page to install it as an app.</p>") +
+    (apps || "<p>No site apps installed yet.</p>") +
+    "</section>"
+  );
+}
+function identityAction(button) {
+  const cmd = button.dataset.identity;
+  if (cmd === "remove" && button.textContent !== "Confirm") {
+    button.textContent = "Confirm";
+    setTimeout(() => (button.textContent = "Remove"), 4000);
+    return;
+  }
+  const input =
+    cmd === "install"
+      ? $("#appName")
+      : ["create", "rename"].includes(cmd)
+        ? $("#profileLabel")
+        : null;
+  if (input && !input.value.trim()) {
+    input.focus();
+    return;
+  }
+  libraryCommand(cmd, input ? input.value.trim() : button.dataset.keyId);
+}
+
 const categories = [
   ["General", "settings", "#828895"],
   ["Wallpaper", "gallery", "#288ef8"],
@@ -3320,6 +3458,7 @@ const categories = [
   ["Widgets", "layout", "#567ec4"],
   ["Filter Lab", "shield", "#5ba584"],
   ["Display & Glass", "gallery", "#347df6"],
+  ["Profiles & Apps", "profiles", "#5979bb"],
 ];
 const groups = [
   [
@@ -3775,6 +3914,12 @@ const groups = [
       "Includes ZIP, RAR, 7z, TAR and ISO.",
     ],
     [
+      "devicePrivacy",
+      "Enhanced fingerprint protection",
+      "bool",
+      "Uses strict canvas, audio and GPU protections and restricts screen details, gamepads and device enumeration. Overrides the Privacy preset. Reloads open pages. Some calls and games may break.",
+    ],
+    [
       "disableJs",
       "Disable website JavaScript",
       "bool",
@@ -3949,6 +4094,7 @@ function row([k, label, type, desc]) {
     );
   if (type === "filters") return filterTools();
   if (type === "palette") return paletteGrid();
+  if (type === "identityManager") return profilePanel();
   if (type === "about") return about();
   if (type === "gallery") return "<h3>Start Page wallpaper</h3>" + gallery();
   if (type === "keys")
@@ -4045,8 +4191,16 @@ function row([k, label, type, desc]) {
     "</div>"
   );
 }
+groups.push([
+  [
+    "identityManager",
+    "Profiles & Apps",
+    "identityManager",
+    "installed websites applications sign-ins accounts",
+  ],
+]);
 const sectionOrder = [
-  ["Browsing", [0, 11, 9, 7]],
+  ["Browsing", [0, 21, 11, 9, 7]],
   ["Appearance", [13, 20, 14, 10]],
   ["Home", [6, 15, 1, 18]],
   ["Protection", [2, 16, 17, 19]],
@@ -4064,6 +4218,7 @@ const searchIndex = groups.map((g, i) =>
   ),
 );
 const privateUnavailable = new Set([
+  "identityManager",
   "checkAtStartup",
   "onlineSuggest",
   "recentSearches",
@@ -4121,7 +4276,7 @@ function rows(transition = false) {
   const cacheable =
     !q &&
     !privateMode &&
-    ![2, 5, 7, 8, 13, 15, 17, 18, 19, 20].includes(category);
+    ![2, 5, 7, 8, 13, 15, 17, 18, 19, 20, 21].includes(category);
   const cached = cacheable && panes.get(category);
   let html = "";
   let rail = "";
@@ -4141,6 +4296,8 @@ function rows(transition = false) {
     const name = tr(keyName);
     const found = g.filter(
       ([k, , type], j) =>
+        (!siteApp ||
+          !["identityManager", "clear", "checkAtStartup"].includes(k)) &&
         (type !== "mac" || platform === "macos") &&
         (!privateMode || !privateUnavailable.has(k)) &&
         (!q ||
@@ -4180,6 +4337,10 @@ function rows(transition = false) {
     cats.innerHTML = rail;
     cats.dataset.complete = String(!q);
   }
+  if (siteApp)
+    html =
+      '<p class="privateMessage">Site app · Settings changes last for this window only.</p>' +
+      html;
   if (privateMode)
     html =
       '<p class="privateMessage">Incognito · Changes apply only in this window.</p>' +
@@ -4194,6 +4355,9 @@ function rows(transition = false) {
   }
 }
 function settings(i = 0) {
+  if (i === 21 && (siteApp || privateMode)) return;
+  if (!siteApp && !privateMode && (i === 21 || $("#settings").hidden))
+    libraryCommand("list");
   const opening = $("#settings").hidden;
   if (
     !opening &&
@@ -4250,6 +4414,18 @@ function toggleLibrary(bookmarks = false) {
   } else layout(true);
 }
 function act(a) {
+  if (a === "profiles" || a === "installApp") {
+    settings(21);
+    if (a === "installApp")
+      $("#identityPanel .appOffer")?.scrollIntoView({ block: "center" });
+    return;
+  }
+  if (a === "appHome" && siteApp) {
+    dismiss();
+    go(siteApp.url);
+    return;
+  }
+  if (a === "close" && siteApp && tabs.length === 1) return send("quit");
   if (a === "releaseAction") return updateAction();
   if (a === "arrangeTools") return toolbar.mode(true);
   switch (a) {
@@ -4819,6 +4995,7 @@ $("#import").onchange = async (e) => {
 let binding = "";
 document.addEventListener("click", (e) => {
   const hit = (q) => e.target.closest(q);
+  if (hit("[data-identity]")) return identityAction(hit("[data-identity]"));
   let t;
   if ((e.ctrlKey || e.metaKey) && targetLink(e.target)) {
     e.preventDefault();
@@ -5034,6 +5211,14 @@ function localizeChrome() {
     btn("dark", "Website appearance") +
     btn("reload");
   toolbar.bind();
+  if (siteApp) {
+    const home = document.createElement("button");
+    home.dataset.act = "appHome";
+    home.className = "siteCaption";
+    home.title = "Return to " + siteApp.url;
+    home.textContent = siteApp.name;
+    $("#left").append(home);
+  }
   if (transfers.size) renderTransfers();
   $("#arrangeBar span").textContent = tr(
     "Drag to rearrange, or select two buttons. Use ← and → to move.",
@@ -5122,7 +5307,8 @@ function init(state, os) {
   send("configure", p);
   if (!privateMode && p.checkAtStartup)
     setTimeout(() => updateAction(true), 10000);
-  if (p.restore && db.session.length) {
+  if (siteApp) add(siteApp.url);
+  else if (p.restore && db.session.length) {
     const selected = Math.min(db.selected || 0, db.session.length - 1);
     db.session.forEach((url, i) => add(url, p.lazyRestore && i !== selected));
     current = tabs[selected];
@@ -5221,6 +5407,30 @@ window.receive = ([kind, id, value, finished]) => {
       finished?.clipFlyouts === true,
     );
     privateMode = finished?.private === true;
+    identity = {
+      id: finished?.profileId || "default",
+      name: finished?.profileName || "Default",
+    };
+    siteApp = privateMode ? null : finished?.siteApp || null;
+    document.body.classList.toggle("siteApp", !!siteApp);
+    if (siteApp) {
+      document.title = siteApp.name + " · " + identity.name;
+      id = {
+        prefs: {
+          ...id?.prefs,
+          restore: false,
+          remember: false,
+          checkAtStartup: false,
+          home: siteApp.url,
+          tabs: "Separate",
+          showOrigin: true,
+          onlineSuggest: false,
+          recentSearches: false,
+        },
+        designVersion: 3,
+        bookmarks: [],
+      };
+    }
     document.documentElement.classList.toggle("incognito", privateMode);
     $("#privateBar").hidden = !privateMode;
     if (privateMode) {
@@ -5240,6 +5450,25 @@ window.receive = ([kind, id, value, finished]) => {
       }
       paintWall();
     }
+    return;
+  }
+  if (kind === "libraryState" || kind === "libraryError") {
+    libraryBusy = false;
+    if (kind === "libraryState") {
+      shelf = id;
+      identity = id.profiles.find((p) => p.id === identity.id) || identity;
+    } else shelf.message = id;
+    const panel = $("#identityPanel");
+    if (panel) {
+      const oldName = $("#profileLabel")?.value;
+      const appName = $("#appName")?.value;
+      panel.outerHTML = profilePanel();
+      if (kind === "libraryError") {
+        if ($("#profileLabel") && oldName) $("#profileLabel").value = oldName;
+        if ($("#appName") && appName) $("#appName").value = appName;
+      }
+    }
+    if (shelf.message && !panel) notice(shelf.message);
     return;
   }
   if (kind === "update") {

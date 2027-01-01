@@ -4895,3 +4895,111 @@ body[data-native-flyouts][data-mirror="suggest"] > #suggest {
   box-shadow: inset 0 0 0 2px var(--accent);
   background: var(--wash);
 }
+#identityPanel {
+  padding: 16px 18px;
+  font-size: 13px;
+}
+#identityPanel h3 {
+  margin: 8px 0;
+  font-size: 16px;
+}
+#identityPanel h3:not(:first-of-type) {
+  margin-top: 24px;
+}
+#identityPanel p,
+#identityPanel small {
+  line-height: 1.45;
+  opacity: 0.76;
+  overflow-wrap: anywhere;
+  display: block;
+  margin: 4px 0 10px;
+}
+#identityPanel [role="status"]:not(:empty) {
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--wash);
+  opacity: 1;
+}
+#identityPanel .identityLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#identityPanel .identityLine > strong,
+#identityPanel .identityLine > div,
+#identityPanel input {
+  min-width: 100px;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+#identityPanel .identityLine small {
+  margin: 0;
+}
+#identityPanel .profileIcon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  background: var(--wash);
+  border-radius: 11px;
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 16px;
+}
+#identityPanel button,
+#identityPanel input {
+  padding: 7px 12px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+#identityPanel button:hover {
+  border-color: var(--accent);
+}
+#identityPanel :is([data-identity="install"], [data-identity="create"]) {
+  background: var(--accent);
+  color: white;
+}
+#identityPanel .appOffer {
+  padding: 10px 14px 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin: 12px 0;
+}
+#identityPanel[inert] {
+  opacity: 0.64;
+}
+:root.onlyTab body.siteApp #tabs,
+body.siteApp
+  #bar
+  :is(
+    [data-act="bookmark"],
+    [data-act="overview"],
+    [data-act="new"],
+    [data-act="sidebar"],
+    [data-act="start"]
+  ) {
+  display: none !important;
+}
+body.siteApp #address {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+body.siteApp #bar #left .siteCaption {
+  font:
+    600 13px -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  width: auto;
+  max-width: 140px;
+  padding-inline: 8px;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

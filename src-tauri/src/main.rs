@@ -8,6 +8,7 @@ mod filter_cache;
 #[cfg_attr(windows, path = "windows_flyout.rs")]
 mod flyout;
 mod popup;
+mod profiles;
 mod settings;
 mod startup;
 mod suggest;
@@ -39,6 +40,7 @@ enum Msg {
     #[cfg(not(target_os = "windows"))]
     FileResult(Option<std::path::PathBuf>, bool),
     Update(Box<updater::Event>),
+    Library(Result<V>),
     Chrome(String),
     Suggestions(u64, Vec<String>),
     #[cfg(not(windows))]
@@ -150,6 +152,7 @@ impl BlockBatch {
     }
 }
 struct App {
+    session: std::sync::Arc<profiles::Session>,
     shell_ready: bool,
     prepared: Option<Box<Result<startup::Prepared>>>,
     initial_options: Option<V>,
@@ -201,7 +204,7 @@ impl App {
         self.cache = prep.data;
         self.policy.borrow_mut().rules = prep.rules;
         self.initial_options = Some(prep.options);
-        let info = json!({"nativeFlyouts":!cfg!(windows),"clipFlyouts":cfg!(windows),"private":self.private,"version":env!("CARGO_PKG_VERSION"),"engine":wry::webview_version().unwrap_or_default(),"hasLocal":prep.local});
+        let info = json!({"profileId":self.session.id,"profileName":self.session.name,"siteApp":self.session.app,"nativeFlyouts":!cfg!(windows),"clipFlyouts":cfg!(windows),"private":self.private,"version":env!("CARGO_PKG_VERSION"),"engine":wry::webview_version().unwrap_or_default(),"hasLocal":prep.local});
         self.shell.evaluate_script(&format!(
             "window.receive(['init',{},'{}',{}])",
             prep.state,
@@ -232,6 +235,7 @@ impl App {
         self.last_private = Some(std::time::Instant::now());
         let mut child = std::process::Command::new(std::env::current_exe()?)
             .arg("--private")
+            .arg(format!("--profile={}", self.session.id))
             .spawn()
             .context("Unable to start a private window")?;
         std::thread::Builder::new()
@@ -357,17 +361,23 @@ impl App {
                     "hybrid"
                 },
             );
-        let mut b = WebViewBuilder::new_with_web_context(&mut self.ctx)
+        let mut b = self
+            .session
+            .store(WebViewBuilder::new_with_web_context(&mut self.ctx))
             .with_incognito(self.private)
             .with_visible(false)
             .with_focused(false)
             .with_initialization_script_for_main_only(
                 include_str!("../../ui/packed/privacy.js").replace(
                     "__MODE__",
-                    match self.policy.borrow().prefs["fingerprint"].as_str() {
-                        Some("Off") => "Off",
-                        Some("Strict") => "Strict",
-                        _ => "Balanced",
+                    if self.policy.borrow().prefs["devicePrivacy"] == true {
+                        "Protected"
+                    } else {
+                        match self.policy.borrow().prefs["fingerprint"].as_str() {
+                            Some("Off") => "Off",
+                            Some("Strict") => "Strict",
+                            _ => "Balanced",
+                        }
                     },
                 ),
                 false,
@@ -552,7 +562,7 @@ impl App {
         webkit_filter::update(&self.policy.borrow(), self.proxy.clone(), &self.root);
     }
     fn refresh_lists(&mut self, p: &V) -> Result<()> {
-        if self.private {
+        if self.private || self.session.app.is_some() {
             return Ok(());
         }
         if self.update_source.as_ref() == Some(&p["lists"])
@@ -673,7 +683,11 @@ impl App {
             self.compile_filters();
         }
         let js_changed = (old["disableJs"] == true) != (p["disableJs"] == true);
-        if js_changed || old["ua"] != p["ua"] || old["fingerprint"] != p["fingerprint"] {
+        if js_changed
+            || (old["devicePrivacy"] == true) != (p["devicePrivacy"] == true)
+            || old["ua"] != p["ua"]
+            || old["fingerprint"] != p["fingerprint"]
+        {
             // Include primed blank views and navigations queued for content filters.
             let pages = self
                 .views
@@ -916,6 +930,20 @@ impl App {
                     self.emit(json!(["suggestions", id, items]))?;
                 }
             }
+            Msg::Library(answer) => match answer {
+                Ok(v) => {
+                    if let Some(item) = v[1]["profiles"]
+                        .as_array()
+                        .and_then(|list| list.iter().find(|p| p["id"] == self.session.id))
+                    {
+                        if let Some(name) = item["name"].as_str() {
+                            self.frame.window.set_title(&format!("Lantern — {name}"));
+                        }
+                    }
+                    self.emit(v)?;
+                }
+                Err(e) => self.emit(json!(["libraryError", e.to_string()]))?,
+            },
             Msg::Update(event) => {
                 let mut event = *event;
                 if matches!(event, updater::Event::Staged(_)) {
@@ -942,7 +970,9 @@ impl App {
                 let id = a[1].as_u64().unwrap_or(0);
 
                 match a[0].as_str().unwrap_or("") {
-                    "checkUpdate" | "downloadUpdate" if !self.private => {
+                    "checkUpdate" | "downloadUpdate"
+                        if !self.private && self.session.app.is_none() =>
+                    {
                         let download = a[0] == "downloadUpdate";
                         if download && self.policy.borrow().prefs["disableDownloads"] == true {
                             self.emit(json!([
@@ -982,6 +1012,25 @@ impl App {
                     "forgetFiles" => files::clear(),
                     "present" => self.present(),
                     "privateWindow" => self.new_private()?,
+                    "libraryCommand" if !self.private && self.session.app.is_none() => {
+                        let url = if a[1] == "install" {
+                            self.views
+                                .get(&a[4].as_u64().unwrap_or_default())
+                                .and_then(|v| v.url().ok())
+                                .unwrap_or_default()
+                        } else {
+                            String::new()
+                        };
+                        let proxy = self.proxy.clone();
+                        let session = self.session.clone();
+                        std::thread::Builder::new()
+                            .name("profile-actions".into())
+                            .spawn(move || {
+                                let _ = proxy.send_event(Msg::Library(session.command(&a, &url)));
+                            })?;
+                    }
+                    "clear" | "wallpaper" | "refreshLists" | "downloadUpdate" | "checkUpdate"
+                        if self.session.app.is_some() => {}
                     "visit" | "selected" | "counters" | "wallpaper" | "localArt"
                     | "refreshLists"
                         if self.private => {}
@@ -1235,7 +1284,8 @@ impl App {
                         #[cfg(not(target_os = "windows"))]
                         self.waiting.clear();
                         let v = self.frame.build(
-                            WebViewBuilder::new_with_web_context(&mut self.ctx)
+                            self.session
+                                .store(WebViewBuilder::new_with_web_context(&mut self.ctx))
                                 .with_incognito(self.private)
                                 .with_visible(false)
                                 .with_html(" "),
@@ -1294,6 +1344,7 @@ fn run() -> Result<()> {
     let el = tao::event_loop::EventLoopBuilder::<Msg>::with_user_event().build();
     let frame = Frame::new(&el).context("Could not create the browser window")?;
     let private = std::env::args_os().skip(1).any(|s| s == "--private");
+    let session = std::sync::Arc::new(profiles::Session::start(private)?);
     let scratch = if private {
         Some(
             tempfile::Builder::new()
@@ -1305,14 +1356,27 @@ fn run() -> Result<()> {
     };
     let root = match &scratch {
         Some(temp) => temp.path().to_owned(),
-        None => settings::directory().context("Could not open the Lantern profile directory")?,
+        None => session.root.clone(),
     };
     if private {
         frame.window.set_title("Lantern — Incognito");
     }
+    if !private {
+        if let Some(app) = &session.app {
+            frame.window.set_title(&format!(
+                "{} — {}",
+                app["name"].as_str().unwrap_or("Lantern"),
+                session.name
+            ));
+        } else {
+            frame
+                .window
+                .set_title(&format!("Lantern — {}", session.name));
+        }
+    }
     let startup_proxy = el.create_proxy();
     let profile = if private {
-        settings::directory()?
+        session.root.clone()
     } else {
         root.clone()
     };
@@ -1418,7 +1482,7 @@ fn run() -> Result<()> {
     let shell = frame.build(builder)?;
     shell.set_visible(true)?;
     let errors = el.create_proxy();
-    let writer = if private {
+    let writer = if private || session.app.is_some() {
         None
     } else {
         Some(settings::ProfileWriter::new(
@@ -1431,6 +1495,7 @@ fn run() -> Result<()> {
         )?)
     };
     let mut app = App {
+        session,
         shell_ready: false,
         prepared: None,
         initial_options: None,

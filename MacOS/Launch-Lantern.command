@@ -13,7 +13,7 @@ if [[ ! -x "$binary" || "${1:-}" == "--rebuild" || "${1:-}" == "--build-only" ]]
         echo 'Install stable Rust from https://rustup.rs/ and run this again.'
         exit 1
     fi
-    echo 'Building Lantern 3.9.3. The first build can take several minutes.'
+    echo 'Building Lantern 3.10.0. The first build can take several minutes.'
     export CARGO_TARGET_DIR="$PWD/../src-tauri/target"
     cargo build --release --locked --manifest-path ../src-tauri/Cargo.toml
     stage="$(mktemp -d "$PWD/.lantern-install.XXXXXXXX")"

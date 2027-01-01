@@ -16,6 +16,7 @@ const defaults = {
   liteFonts: false,
   liteImages: false,
   liteExempt: "",
+  devicePrivacy: false,
   fingerprint: "Balanced",
   glassBounce: 58,
   glassType: true,

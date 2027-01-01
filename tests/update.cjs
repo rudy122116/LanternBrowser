@@ -133,7 +133,7 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
       await page
         .locator("#pop button")
         .evaluateAll((nodes) => nodes.map((n) => n.dataset.act)),
-      ["new", "privateWindow", "sidebar", "transfers"],
+      ["new", "privateWindow", "profiles", "sidebar", "transfers"],
     );
     await page.keyboard.press("Escape");
     await page.click(bookmark);

@@ -9,7 +9,7 @@ SetCompressor /SOLID lzma
 !define WEBVIEW_URL "https://developer.microsoft.com/microsoft-edge/webview2/"
 Var RuntimeVersion
 !ifndef VERSION
-!define VERSION "3.9.3"
+!define VERSION "3.10.0"
 !endif
 !ifndef PAYLOAD
 !define PAYLOAD "..\..\src-tauri\target\x86_64-pc-windows-msvc\release"

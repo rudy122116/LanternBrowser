@@ -37,8 +37,32 @@
   const refuse = () => () => {
     throw denied();
   };
-  limit("hardwareConcurrency", 4);
-  limit("deviceMemory", 4);
+  if (mode === "Protected") {
+    limit("hardwareConcurrency", undefined);
+    limit("deviceMemory", undefined);
+    replace(window.NavigatorUAData?.prototype, "getHighEntropyValues", reject);
+    // Decline enumeration instead of reporting invented device identities.
+    replace(
+      window.MediaDevices?.prototype,
+      "enumerateDevices",
+      () => () => Promise.resolve([]),
+    );
+    replace(window, "getScreenDetails", reject);
+    replace(window.Navigator?.prototype, "getGamepads", () => () => []);
+    replace(window.Navigator?.prototype, "requestMIDIAccess", reject);
+    for (const [api, method] of [
+      [window.USB, "getDevices"],
+      [window.HID, "getDevices"],
+      [window.Serial, "getPorts"],
+      [window.Bluetooth, "getDevices"],
+    ]) {
+      replace(api?.prototype, method, () => () => Promise.resolve([]));
+    }
+  } else {
+    limit("hardwareConcurrency", 4);
+    limit("deviceMemory", 4);
+  }
+  const strict = mode === "Strict" || mode === "Protected";
   replace(Object.getPrototypeOf(navigator), "getBattery", reject);
   replace(window, "queryLocalFonts", reject);
   for (const api of [
@@ -78,9 +102,9 @@
           return Reflect.apply(original, this, arguments);
         },
     );
-    if (mode === "Strict") replace(proto, "readPixels", refuse);
+    if (strict) replace(proto, "readPixels", refuse);
   }
-  if (mode !== "Strict") return;
+  if (!strict) return;
   for (const api of [
     window.CanvasRenderingContext2D,
     window.OffscreenCanvasRenderingContext2D,
