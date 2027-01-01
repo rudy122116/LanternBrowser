@@ -96,3 +96,22 @@ test(
     assert.ok(setup.includes('Delete "$INSTDIR\\LICENSE.txt"'));
   },
 );
+
+test(
+  "upgrades wait for locks, recover stale backups and stage before replacement",
+  { skip: !windows },
+  () => {
+    const setup = fs.readFileSync(script, "utf8");
+    const swap = setup.indexOf('Rename "$INSTDIR\\Lantern.exe"');
+    assert(swap > 0);
+    const pre = setup.slice(0, swap);
+    for (const name of ["Lantern.exe", "WebView2Loader.dll", "Uninstall.exe"]) {
+      assert(pre.includes('!insertmacro WaitWritable "' + name + '"'));
+      assert(pre.includes('!insertmacro Recover "' + name + '"'));
+    }
+    assert(pre.includes('WriteUninstaller "$INSTDIR\\Uninstall.new"'));
+    assert(setup.includes("IDRETRY retryInstall"));
+    assert(setup.includes("CreateMutexW"));
+    assert(!setup.includes("taskkill"));
+  },
+);

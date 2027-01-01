@@ -917,8 +917,24 @@ impl App {
                 }
             }
             Msg::Update(event) => {
-                let response = self.updater.finish(*event);
-                self.emit(response)?;
+                let mut event = *event;
+                if matches!(event, updater::Event::Staged(_)) {
+                    #[cfg(windows)]
+                    if downloads::active() {
+                        event = updater::Event::Failed(
+                            "Finish your active downloads before updating.".into(),
+                        );
+                    }
+                    if self.private || self.policy.borrow().prefs["disableDownloads"] == true {
+                        event = updater::Event::Failed("Downloads are disabled.".into());
+                    }
+                }
+                let response = self.updater.finish(event);
+                if response[1] == "launched" {
+                    let _ = self.proxy.send_event(Msg::Chrome(r#"["quit"]"#.into()));
+                } else {
+                    self.emit(response)?;
+                }
             }
             Msg::Chrome(raw) => {
                 let mut a: V = serde_json::from_str(&raw)?;
@@ -926,7 +942,6 @@ impl App {
                 let id = a[1].as_u64().unwrap_or(0);
 
                 match a[0].as_str().unwrap_or("") {
-                    "updateFolder" if !self.private => self.updater.reveal()?,
                     "checkUpdate" | "downloadUpdate" if !self.private => {
                         let download = a[0] == "downloadUpdate";
                         if download && self.policy.borrow().prefs["disableDownloads"] == true {

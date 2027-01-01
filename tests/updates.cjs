@@ -32,7 +32,12 @@ const { chromium } = require("playwright-core");
       );
       await page.evaluate(() => settings(8));
       const button = page.locator("#softwareUpdate button");
-      assert(!(await page.isChecked("[data-pref=checkAtStartup]")));
+      assert(await page.isChecked("[data-pref=checkAtStartup]"));
+      await page.uncheck("[data-pref=checkAtStartup]");
+      await page.evaluate(() => updateAction(true));
+      assert(
+        !(await page.evaluate(() => msg.some((m) => m[0] === "checkUpdate"))),
+      );
       await page.check("[data-pref=checkAtStartup]");
       assert(
         await page.evaluate(
@@ -40,7 +45,7 @@ const { chromium } = require("playwright-core");
             msg.filter((m) => m[0] === "save").at(-1)[1].prefs.checkAtStartup,
         ),
       );
-      await button.click();
+      await page.evaluate(() => updateAction(true));
       assert(await button.isDisabled());
       assert.equal(await page.evaluate(() => msg.at(-1)[0]), "checkUpdate");
       await page.evaluate(() => receive(["update", "current"]));
@@ -50,11 +55,39 @@ const { chromium } = require("playwright-core");
         receive(["update", "available", "4.1.0", 1048576]),
       );
       assert.match(await page.innerText("#softwareUpdate"), /4.1.0/);
+      assert.equal(await button.innerText(), "Update & close");
+      assert(
+        !(await page.evaluate(() =>
+          msg.some((m) => m[0] === "downloadUpdate"),
+        )),
+      );
+      await page.evaluate(() =>
+        receive(["transfers", [[42, "test.zip", "Downloading", 50, 100]]]),
+      );
+      await button.click();
+      assert(
+        !(await page.evaluate(() =>
+          msg.some((m) => m[0] === "downloadUpdate"),
+        )),
+      );
+      await page.evaluate(() =>
+        receive(["transfers", [[42, "test.zip", "Complete", 100, 100]]]),
+      );
       await button.click();
       assert.equal(await page.evaluate(() => msg.at(-1)[0]), "downloadUpdate");
-      await page.evaluate(() => receive(["update", "saved", "test.dmg"]));
+      assert(await button.isDisabled());
+      await page.evaluate(() =>
+        receive(["update", "error", "Setup did not open."]),
+      );
+      assert.match(
+        await page.innerText("#softwareUpdate"),
+        /Setup did not open/,
+      );
       await button.click();
-      assert.equal(await page.evaluate(() => msg.at(-1)[0]), "updateFolder");
+      assert.equal(await page.evaluate(() => msg.at(-1)[0]), "checkUpdate");
+      assert(
+        !(await page.evaluate(() => msg.some((m) => m[0] === "updateFolder"))),
+      );
       await page.evaluate(() => settings(16));
       assert(await js.isChecked());
       await js.uncheck();

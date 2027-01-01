@@ -1005,7 +1005,7 @@ function draw(reuseHeight = false) {
 }
 let recentlyClosed = [],
   engineVersion = "",
-  version = "3.9.2",
+  version = "3.9.3",
   noteTimer;
 const logoHTML =
   '<svg class="brand" role="img" aria-label="Lantern" viewBox="0 0 128 128" style="stroke:none"><rect width="128" height="128" rx="31" fill="#15161b"/><g fill="#ffae45"><path d="M47 41V31a17 17 0 0 1 34 0v10h-5V31a12 12 0 0 0-24 0v10zM46 38h3v-6h30v6h3l11 9q2 4-3 4H37q-5 0-3-4zM41 54h6l-8 28 6 13h-6l-6-13zm46 0h-6l8 28-6 13h6l6-13zM39 97h50q3 0 4 3l3 6q1 4-4 4H36q-5 0-4-4l3-6q1-3 4-3z"/><path fill-rule="evenodd" d="M51 54h26l7 27-6 12H50l-6-12zm13 6-3 10-11 3 11 3 3 11 3-11 11-3-11-3z"/></g></svg>';
@@ -2046,14 +2046,14 @@ function uploadMark() {
   input.click();
 }
 
-// Update checks are opt-in. The native side selects the release and file.
-let releaseState = "idle",
+// Automatic checks never approve installation.
+let releaseUserAction = false,
+  releaseState = "idle",
   releaseInfo = "",
   releaseSize = 0;
 function releaseCard() {
   if (privateMode || !["macos", "windows"].includes(platform)) return "";
-  const available = releaseState === "available",
-    saved = releaseState === "saved";
+  const available = releaseState === "available";
   const status = {
     idle: "Checks rudy122116/LanternBrowser on GitHub.",
     checking: "Checking GitHub…",
@@ -2063,19 +2063,12 @@ function releaseCard() {
       releaseInfo +
       " is available · " +
       (releaseSize / 1048576).toFixed(1) +
-      " MB",
-    downloading: "Downloading and checking SHA-256…",
-    saved:
-      "Verified " +
-      releaseInfo +
-      ". Close Lantern and run the installer from Downloads.",
+      " MB. Save your work. Lantern will close when " +
+      (platform === "windows" ? "Setup opens." : "the disk image opens."),
+    downloading: "Verifying the download before opening the installer…",
     error: releaseInfo,
   }[releaseState];
-  const label = available
-    ? "Download update"
-    : saved
-      ? "Show in folder"
-      : "Check for updates";
+  const label = available ? "Update & close" : "Check for updates";
   return (
     '<section class="updateCard" id="softwareUpdate"><div><strong>Lantern updates</strong><small role="status">' +
     esc(status) +
@@ -2094,8 +2087,16 @@ function updateAction(auto = false) {
   )
     return;
   if (auto && (!p.checkAtStartup || releaseState !== "idle")) return;
-  if (releaseState === "saved") return send("updateFolder");
+
+  releaseUserAction = !auto;
   const download = releaseState === "available";
+  if (download) {
+    if ([...transfers.values()].some((t) => t.status === "Downloading")) {
+      notice("Finish your active downloads before updating.");
+      return;
+    }
+    save();
+  }
   releaseState = download ? "downloading" : "checking";
   refreshUpdate();
   send(download ? "downloadUpdate" : "checkUpdate");
@@ -3575,7 +3576,7 @@ const groups = [
       "checkAtStartup",
       "Check GitHub at startup",
       "bool",
-      "Check once after opening Lantern. Downloads always require a click.",
+      "Check automatically after launch. Update & close opens the verified installer.",
     ],
   ],
   [
@@ -5249,8 +5250,8 @@ window.receive = ([kind, id, value, finished]) => {
     refreshUpdate();
     if (!$("#softwareUpdate") && id === "available")
       notice("Lantern " + value + " available · Settings → About Lantern");
-    if (!$("#softwareUpdate") && id === "saved")
-      notice("Verified update saved in Downloads");
+    if (!$("#softwareUpdate") && id === "error" && releaseUserAction)
+      notice(value);
     return;
   }
   if (kind === "transfers") return updateTransfers(id);

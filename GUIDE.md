@@ -1,6 +1,12 @@
-# Lantern 3.9.2
+# Lantern 3.9.3
 
 A desktop browser by **Rudy12**. Lantern uses Rust, Tao and Wry with a local HTML, TypeScript, JavaScript and CSS interface. Windows uses WebView2 and macOS uses WebKit.
+
+## 3.9.3 · Setup recovery and in-app updates
+
+Close all Lantern windows, including private windows, and run the 3.9.3 installer once. If a previous setup failed, exit it first. On Windows, Setup waits for locked browser files, recovers missing binaries from previous backups and offers Retry with a filename. It does not force other processes to quit. The terms screen and normal OS warnings remain.
+
+For later releases, go to **Settings → About Lantern**. Startup checks are on by default for new profiles. Existing preferences are preserved. Save any unsaved forms, finish downloads and choose **Update & close**. Lantern downloads to a new temporary directory and checks the file size and SHA-256 against the [stable manifest](https://github.com/rudy122116/LanternBrowser/blob/main/updates/stable.json) before opening Setup on Windows or the disk image on macOS. If the launcher reports failure Lantern stays open. On success, Lantern closes and the temporary files remain available to the OS installer. Finish Setup or drag the Mac app into Applications. Other open Lantern processes may need to be closed separately.
 
 ## 3.9.2 · Search Tabs and player filtering
 
@@ -14,9 +20,7 @@ Open Downloads, the three-dot menu, Website appearance or Privacy Report while b
 
 ## 3.9.0 · Updates, site scripts and performance
 
-Install version 3.9.0 or later manually once if upgrading from an earlier version. Version 3.8.2 has no updater. On Windows and macOS, go to **Settings → About Lantern → Check for updates**. You can also enable **Check GitHub at startup**. This optional check runs once, ten seconds after launch. Private windows do not check. GitHub receives the network request, including your IP address. Lantern sends no history or profile data.
-
-When a newer build is available, choose **Download update**. Lantern requests the installer for your platform and compares its size and SHA-256 against the [stable manifest](https://github.com/rudy122116/LanternBrowser/blob/main/updates/stable.json). A match checks integrity against the repository. It does not authenticate the publisher independently. **Show in folder** opens the system Downloads directory. Close Lantern before installing. The updater never runs the file automatically, overwrites an existing installer or changes your default browser. If a download fails, check your connection, available disk space and whether that filename already exists. The Windows build targets x64. macOS uses the universal image.
+Version 3.9.0 introduced GitHub update checks. Versions 3.9.0 through 3.9.2 save the file to Downloads and require a manual launch. An enabled startup check runs once ten seconds after launch. Private windows do not check. GitHub receives the network request including your IP address. Lantern sends no history or profile data. The manifest and packages share the same repository, so the checksum does not authenticate the publisher independently.
 
 **Settings → Security → Disable website JavaScript** changes the web engine's script policy for website tabs. Save your work first. Switching it rebuilds loaded website views, resets their back history and can lose unsaved forms. Close separate sign-in windows before changing the setting. Scripts that power Lantern's own controls are separate. Many websites require JavaScript for forms, media or sign-in.
 
@@ -66,24 +70,24 @@ Lantern uses the scalar spring from [rust-glass 0.5.1](https://github.com/Master
 
 ## Installing on macOS
 
-Use the separate `Lantern-3.9.2-universal.dmg` on macOS 12 or later. Open the image in Finder, drag Lantern into Applications, eject the disk image and launch Lantern from Applications. It contains both arm64 and x86_64 code. No developer tools are needed to copy the app.
+Use the separate `Lantern-3.9.3-universal.dmg` on macOS 12 or later. Open the image in Finder, drag Lantern into Applications, eject the disk image and launch Lantern from Applications. It contains both arm64 and x86_64 code. No developer tools are needed to copy the app.
 
 This is an ad hoc signed development build. It has no Developer ID identity or Apple notarization. Gatekeeper may block opening it. For additional information, see [Apple’s guidance for downloaded apps](https://support.apple.com/en-us/102445). A local build from the supplied source is another option.
 
 DMG SHA-256
 
 ```text
-7a32b8d3c49d3c1aaf217b66330ffeceaba3a3cd5ead3be49e6d78985b58a222
+e8bed7dcbe6b7ffed6e4b796ab5c4728eb58c0204e8755795571ef2041c1d33e
 ```
 
 ## Installing on Windows
 
-Close all Lantern windows before updating. For Windows x64, run `Lantern-Setup-3.9.2-x64.exe`, read the terms to the end and check the agreement box. Setup adds Start menu shortcuts under your Windows account and keeps the existing profile. The installer is unsigned. It checks for [Microsoft WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and does not change the default browser. A source build is optional.
+Close all Lantern windows before updating. For Windows x64, run `Lantern-Setup-3.9.3-x64.exe`, read the terms to the end and check the agreement box. Setup adds Start menu shortcuts under your Windows account and keeps the existing profile. The installer is unsigned. It checks for [Microsoft WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and does not change the default browser. A source build is optional.
 
 Installer SHA-256
 
 ```text
-548c8800c12d57c8b3b43716a085691592fdad27fabceba53262b2447963ffad
+08a6984dce9ab799a4837e805fc3315563246f2d0c2e225d2eece8b5fc0aa721
 ```
 
 ## Windows startup repair carried over from 3.6.1

@@ -98,7 +98,7 @@ const defaults = {
   denyMultiple: true,
   denyWindows: true,
   disableJs: false,
-  checkAtStartup: false,
+  checkAtStartup: true,
   engine: "DuckDuckGo",
   custom: "https://www.ecosia.org/search?q={q}",
   home: "",

@@ -1,5 +1,12 @@
 # Lantern release notes
 
+## 3.9.3 · Setup recovery and in-app updates
+
+- Wait for locked Windows installation files, restore missing originals from backups and show a file-specific Retry prompt.
+- Check GitHub at startup by default for new profiles. Preserve existing settings and skip private windows.
+- Choose Update & close to verify and open the package without visiting Downloads. The installer remains interactive.
+- [Downloads and checksums](downloads/3.9.3)
+
 ## 3.9.2 · Tab search and video playback
 
 - Keep the page visible in Search Tabs. Filter in place and use arrow keys and Enter to select a result.

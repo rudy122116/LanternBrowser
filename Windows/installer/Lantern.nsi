@@ -9,7 +9,7 @@ SetCompressor /SOLID lzma
 !define WEBVIEW_URL "https://developer.microsoft.com/microsoft-edge/webview2/"
 Var RuntimeVersion
 !ifndef VERSION
-!define VERSION "3.9.2"
+!define VERSION "3.9.3"
 !endif
 !ifndef PAYLOAD
 !define PAYLOAD "..\..\src-tauri\target\x86_64-pc-windows-msvc\release"
@@ -51,6 +51,12 @@ Function .onInit
   ${EndIf}
   ${IfNot} ${RunningX64}
     MessageBox MB_ICONSTOP "Lantern requires 64-bit Windows."
+    Abort
+  ${EndIf}
+  System::Call 'kernel32::CreateMutexW(p 0, i 0, w "Local\LanternSetup_Rudy12") p.r8 ?e'
+  Pop $9
+  ${If} $9 == 183
+    MessageBox MB_ICONSTOP "Another Lantern setup is running. Close it and retry."
     Abort
   ${EndIf}
   SetShellVarContext current
@@ -97,6 +103,48 @@ Function CheckWebView
   ClearErrors
 FunctionEnd
 
+Var FailedItem
+Var WaitCount
+
+; Check for active browsers and transient file locks before touching the install.
+; Use OPEN_EXISTING without truncation. No processes are forcibly terminated.
+!macro WaitWritable NAME
+  StrCpy $FailedItem "${NAME}"
+  StrCpy $WaitCount 0
+  ${Do}
+    ${IfNot} ${FileExists} "$INSTDIR\${NAME}"
+      ${ExitDo}
+    ${EndIf}
+    System::Call 'kernel32::CreateFileW(w "$INSTDIR\${NAME}", i 0x40000000, i 0, p 0, i 3, i 0, p 0) p.r9'
+    ${If} $9 != -1
+      System::Call 'kernel32::CloseHandle(p r9)'
+      ${ExitDo}
+    ${EndIf}
+    IntOp $WaitCount $WaitCount + 1
+    ${If} $WaitCount >= 16
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Setup cannot update $INSTDIR\$FailedItem.$\r$\nClose Lantern, including incognito windows. If it is already closed, check write permissions, then click Retry." IDRETRY +2
+      Abort
+      StrCpy $WaitCount 0
+    ${EndIf}
+    Sleep 250
+  ${Loop}
+!macroend
+
+; After an interrupted upgrade, restore a missing original. Otherwise only
+; remove the obsolete backup. Never discard the last copy of the browser.
+!macro Recover LIVE BACKUP
+  StrCpy $FailedItem "${BACKUP}"
+  ${If} ${FileExists} "$INSTDIR\${BACKUP}"
+    ClearErrors
+    ${If} ${FileExists} "$INSTDIR\${LIVE}"
+      Delete "$INSTDIR\${BACKUP}"
+    ${Else}
+      Rename "$INSTDIR\${BACKUP}" "$INSTDIR\${LIVE}"
+    ${EndIf}
+    IfErrors failed
+  ${EndIf}
+!macroend
+
 Section "Lantern and Start menu shortcuts" Browser
   SectionIn RO
   ${If} $TermsRead != 1
@@ -114,36 +162,66 @@ Section "Lantern and Start menu shortcuts" Browser
   ; Preserve any existing install until extraction finishes. If an initial
   ; install fails, remove its staged notices so a retry is not blocked.
   StrCpy $2 $1
+  retryInstall:
+  StrCpy $FailedItem "installation folder"
   ClearErrors
   SetOutPath "$INSTDIR"
   IfErrors failed
+  !insertmacro WaitWritable "Lantern.exe"
+  !insertmacro WaitWritable "WebView2Loader.dll"
+  !insertmacro WaitWritable "Uninstall.exe"
+  !insertmacro Recover "Lantern.exe" "Lantern.old"
+  !insertmacro Recover "WebView2Loader.dll" "Loader.old"
+  !insertmacro Recover "Uninstall.exe" "Uninstall.old"
+  ClearErrors
   SetOverwrite try
+  StrCpy $FailedItem "ThirdParty.txt"
   File "ThirdParty.txt"
+  IfErrors failed
+  StrCpy $FailedItem "LICENSE.txt"
   File "..\..\LICENSE.txt"
+  IfErrors failed
+  StrCpy $FailedItem "Lantern.new"
   File "/oname=Lantern.new" "${PAYLOAD}\lantern.exe"
+  IfErrors failed
   !ifdef DYNAMIC_LOADER
+    StrCpy $FailedItem "Loader.new"
     File "/oname=Loader.new" "${PAYLOAD}\WebView2Loader.dll"
+    IfErrors failed
   !endif
   SetOverwrite on
+  StrCpy $FailedItem "Uninstall.new"
+  WriteUninstaller "$INSTDIR\Uninstall.new"
   IfErrors failed
   ${If} ${FileExists} "$INSTDIR\Lantern.exe"
+    StrCpy $FailedItem "Lantern.exe"
     Rename "$INSTDIR\Lantern.exe" "$INSTDIR\Lantern.old"
     IfErrors failed
   ${EndIf}
   ${If} ${FileExists} "$INSTDIR\WebView2Loader.dll"
+    StrCpy $FailedItem "WebView2Loader.dll"
     Rename "$INSTDIR\WebView2Loader.dll" "$INSTDIR\Loader.old"
     IfErrors restoreApp
   ${EndIf}
-  !ifdef DYNAMIC_LOADER
-    Rename "$INSTDIR\Loader.new" "$INSTDIR\WebView2Loader.dll"
+  ${If} ${FileExists} "$INSTDIR\Uninstall.exe"
+    StrCpy $FailedItem "Uninstall.exe"
+    Rename "$INSTDIR\Uninstall.exe" "$INSTDIR\Uninstall.old"
     IfErrors restoreLoader
+  ${EndIf}
+  !ifdef DYNAMIC_LOADER
+    StrCpy $FailedItem "WebView2Loader.dll"
+    Rename "$INSTDIR\Loader.new" "$INSTDIR\WebView2Loader.dll"
+    IfErrors restoreUninstaller
   !endif
+  StrCpy $FailedItem "Lantern.exe"
   Rename "$INSTDIR\Lantern.new" "$INSTDIR\Lantern.exe"
-  IfErrors restoreLoader
-  WriteUninstaller "$INSTDIR\Uninstall.exe"
+  IfErrors removeNewLoader
+  StrCpy $FailedItem "Uninstall.exe"
+  Rename "$INSTDIR\Uninstall.new" "$INSTDIR\Uninstall.exe"
   IfErrors revert
   Delete "$INSTDIR\Lantern.old"
   Delete "$INSTDIR\Loader.old"
+  Delete "$INSTDIR\Uninstall.old"
   WriteRegStr HKCU "${UNKEY}" "DisplayName" "Lantern"
   WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNKEY}" "Publisher" "Rudy12"
@@ -158,8 +236,11 @@ Section "Lantern and Start menu shortcuts" Browser
   Goto done
   revert:
     Delete "$INSTDIR\Lantern.exe"
-  restoreLoader:
+  removeNewLoader:
     Delete "$INSTDIR\WebView2Loader.dll"
+  restoreUninstaller:
+    Rename "$INSTDIR\Uninstall.old" "$INSTDIR\Uninstall.exe"
+  restoreLoader:
     Rename "$INSTDIR\Loader.old" "$INSTDIR\WebView2Loader.dll"
   restoreApp:
     Rename "$INSTDIR\Lantern.old" "$INSTDIR\Lantern.exe"
@@ -170,7 +251,8 @@ Section "Lantern and Start menu shortcuts" Browser
     ${EndIf}
     Delete "$INSTDIR\Lantern.new"
     Delete "$INSTDIR\Loader.new"
-    MessageBox MB_ICONSTOP "Close all Lantern windows and check disk space, then try again."
+    Delete "$INSTDIR\Uninstall.new"
+    MessageBox MB_RETRYCANCEL|MB_ICONSTOP "Could not update $FailedItem in $INSTDIR.$\r$\nCheck free space, write access and open Lantern windows. Retry will reuse the extracted setup." IDRETRY retryInstall
     Abort
   done:
 SectionEnd

@@ -22,11 +22,10 @@ pub struct Offer {
 pub struct Updater {
     busy: bool,
     offer: Option<Offer>,
-    folder: Option<PathBuf>,
 }
 pub enum Event {
     Checked(Option<Offer>),
-    Saved(PathBuf),
+    Staged(tempfile::TempDir),
     Failed(String),
 }
 fn number(s: &str) -> Result<[u32; 3]> {
@@ -116,7 +115,7 @@ fn stage(dir: &Path, offer: &Offer, mut reader: impl Read) -> Result<PathBuf> {
         "Update integrity check failed"
     );
     temp.as_file().sync_all()?;
-    // Preserve native downloaded-file warnings. Never launch a downloaded file.
+    // Keep platform warnings when the user chooses Update & close.
     #[cfg(windows)]
     {
         let mut stream = temp.path().as_os_str().to_os_string();
@@ -157,15 +156,18 @@ impl Updater {
             self.offer = None;
             None
         };
-        self.folder = None;
+
         std::thread::Builder::new()
             .name("lantern-updates".into())
             .spawn(move || {
                 let result = (|| -> Result<Event> {
                     if let Some(o) = offer {
-                        let dir = super::settings::downloads(&V::Null)?;
+                        let dir = tempfile::Builder::new()
+                            .prefix("Lantern-update-")
+                            .tempdir()?;
                         let response = get(&format!("downloads/{}/{}", o.version, o.name), 120)?;
-                        Ok(Event::Saved(stage(&dir, &o, response.into_reader())?))
+                        stage(dir.path(), &o, response.into_reader())?;
+                        Ok(Event::Staged(dir))
                     } else {
                         check()
                     }
@@ -173,7 +175,7 @@ impl Updater {
                 let event=result.unwrap_or_else(|err| {
    eprintln!("Update failed: {err}");
    let reason = if download {
-    "Could not verify or save the installer. Check the connection, space and existing file."
+    "Could not verify or save the installer. Check your connection and free space."
    } else {
     "Could not check GitHub. Try again later."
    };
@@ -193,23 +195,85 @@ impl Updater {
                 v
             }
             Event::Checked(None) => json!(["update", "current"]),
-            Event::Saved(path) => {
-                self.folder = path.parent().map(Path::to_owned);
-                self.offer = None;
-                json!([
-                    "update",
-                    "saved",
-                    path.file_name().unwrap_or_default().to_string_lossy()
-                ])
+            Event::Staged(dir) => {
+                let Some(offer) = self.offer.take() else {
+                    return json!(["update", "error", "Check for updates again."]);
+                };
+                let path = dir.path().join(&offer.name);
+                match launch_verified(&path, &offer) {
+                    Ok(()) => {
+                        // Setup may still be reading its executable after Lantern exits.
+                        let _ = dir.keep();
+                        json!(["update", "launched"])
+                    }
+                    Err(err) => {
+                        eprintln!("Installer launch failed: {err}");
+                        json!(["update","error","Setup did not open. Lantern is still running. Check for updates to retry."])
+                    }
+                }
             }
             Event::Failed(s) => json!(["update", "error", s]),
         }
     }
-    pub fn reveal(&self) -> Result<()> {
-        let dir = self.folder.as_ref().context("No saved update")?;
-        ensure!(dir.is_dir(), "Missing download folder");
-        super::files::launch(dir)
+}
+fn checked_file(path: &Path, offer: &Offer) -> Result<std::fs::File> {
+    ensure!(
+        path.file_name() == Some(std::ffi::OsStr::new(&offer.name))
+            && path.symlink_metadata()?.is_file(),
+        "Unexpected update path"
+    );
+    let mut options = std::fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        // Hold the file read-only through ShellExecute, denying writes/deletion.
+        options.share_mode(1);
     }
+    let mut file = options.open(path)?;
+    ensure!(
+        file.metadata()?.len() == offer.size,
+        "Installer size changed"
+    );
+    let mut hash = Digest::new(&SHA256);
+    let mut buf = [0; 32768];
+    loop {
+        let n = file.read(&mut buf)?;
+        if n == 0 {
+            break;
+        }
+        hash.update(&buf[..n]);
+    }
+    let actual = hash
+        .finish()
+        .as_ref()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect::<String>();
+    ensure!(actual == offer.hash, "Installer changed after download");
+    Ok(file)
+}
+fn launch_verified(path: &Path, offer: &Offer) -> Result<()> {
+    let _guard = checked_file(path, offer)?;
+    #[cfg(windows)]
+    {
+        super::files::launch(path)?;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        ensure!(
+            std::process::Command::new("/usr/bin/open")
+                .arg(path)
+                .status()?
+                .success(),
+            "Disk image could not be opened"
+        );
+    }
+    ensure!(
+        cfg!(any(windows, target_os = "macos")),
+        "Unsupported platform"
+    );
+    Ok(())
 }
 #[cfg(test)]
 mod tests {
@@ -233,7 +297,13 @@ mod tests {
         assert_eq!(std::fs::read_dir(d.path()).unwrap().count(), 0);
         let file = stage(d.path(), &o, &b"abc"[..]).unwrap();
         assert!(stage(d.path(), &o, &b"abc"[..]).is_err());
-        assert_eq!(std::fs::read(file).unwrap(), b"abc");
+        assert_eq!(std::fs::read(&file).unwrap(), b"abc");
+        assert!(checked_file(&file, &o).is_ok());
+        std::fs::write(&file, b"xyz").unwrap();
+        assert!(checked_file(&file, &o).is_err());
+        let other = d.path().join("other.exe");
+        std::fs::write(&other, b"abc").unwrap();
+        assert!(checked_file(&other, &o).is_err());
         for bad in ["../../../", "3.10.0/evil", "03.10.0", "3.10.0.1"] {
             m["version"] = json!(bad);
             assert!(parse(&m, "3.8.2", "windows").is_err());

@@ -107,6 +107,9 @@ fn sample(op: &ICoreWebView2DownloadOperation) -> windows::core::Result<(&'stati
         Ok((status, got.max(0), total))
     }
 }
+pub fn active() -> bool {
+    ACTIVE.with_borrow(|reg| !reg.jobs.is_empty())
+}
 pub fn poll() -> (Option<Instant>, Vec<Value>) {
     ACTIVE.with_borrow_mut(|reg| {
         let mut rows = Vec::new();
