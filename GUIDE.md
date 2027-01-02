@@ -1,6 +1,22 @@
-# Lantern 4.0.0
+# Lantern 4.1.0
 
 A desktop browser by **Rudy12**. Lantern uses Rust, Tao and Wry with a local HTML, TypeScript, JavaScript and CSS interface. Windows uses WebView2 and macOS uses WebKit.
+
+## 4.1.0 · Private Web search
+
+Choose **Settings → Search → Search engine → Lantern Private Web (Alpha)** to search online. Existing providers and the offline Lantern Local engine keep their previous behavior. Type in the address bar or Start Page, then press Enter. Clicking a web result opens a new tab. Direct addresses still navigate normally.
+
+Lantern sends the submitted words via an HTTPS POST to DuckDuckGo's non-JavaScript search service. The provider can see the words, your connection's IP address, request timing and standard connection details including a shared Lantern user agent. Avoid putting private information in your query. See the [provider's privacy policy](https://duckduckgo.com/privacy).
+
+The search client uses no WebView cookies, saved accounts, custom user agent, language setting, referrer, bookmark data or browsing history. While you type, suggestions come from the device. Remote completions and search shortcuts are disabled. Lantern extracts up to 12 web results as plain text and does not load their sites or images until you choose a link. Terms and result snippets stay out of Lantern's search log and restored session. Sites you visit after a search use normal cookies and history settings, or the private window's separate browsing session.
+
+If the service limits requests, goes offline or changes its page format, Lantern shows an error without resending the search to another provider. Choose **Lantern Local (Alpha)** for offline lookups without transmitting a query. Both Lantern engine selections carry into private windows.
+
+The release was tested with a loopback HTTP fixture and offline UI tests. Live provider access was unavailable in the build environment. The optional smoke test sends a fixed public test phrase and requires a network connection.
+
+```sh
+cargo test --manifest-path src-tauri/Cargo.toml private_web::live_provider -- --ignored
+```
 
 ## 4.0.0 · Browser design
 
@@ -30,7 +46,7 @@ Building this version requires Rust 1.89 or later for profile file locking. The 
 
 ## 3.9.3 · Setup recovery and in-app updates
 
-Close all Lantern windows, including private windows, and run the 4.0.0 installer once. If a previous setup failed, exit it first. On Windows, Setup waits for locked browser files, recovers missing binaries from previous backups and offers Retry with a filename. It does not force other processes to quit. The terms screen and normal OS warnings remain.
+Close all Lantern windows, including private windows, and run the 4.1.0 installer once. If a previous setup failed, exit it first. On Windows, Setup waits for locked browser files, recovers missing binaries from previous backups and offers Retry with a filename. It does not force other processes to quit. The terms screen and normal OS warnings remain.
 
 For later releases, go to **Settings → About Lantern**. Startup checks are on by default for new profiles. Existing preferences are preserved. Save any unsaved forms, finish downloads and choose **Update & close**. Lantern downloads to a new temporary directory and checks the file size and SHA-256 against the [stable manifest](https://github.com/rudy122116/LanternBrowser/blob/main/updates/stable.json) before opening Setup on Windows or the disk image on macOS. If the launcher reports failure Lantern stays open. On success, Lantern closes and the temporary files remain available to the OS installer. Finish Setup or drag the Mac app into Applications. Other open Lantern processes may need to be closed separately.
 
@@ -96,24 +112,24 @@ Lantern uses the scalar spring from [rust-glass 0.5.1](https://github.com/Master
 
 ## Installing on macOS
 
-Use the separate `Lantern-4.0.0-universal.dmg` on macOS 12 or later. Open the image in Finder, drag Lantern into Applications, eject the disk image and launch Lantern from Applications. It contains both arm64 and x86_64 code. No developer tools are needed to copy the app.
+Use the separate `Lantern-4.1.0-universal.dmg` on macOS 12 or later. Open the image in Finder, drag Lantern into Applications, eject the disk image and launch Lantern from Applications. It contains both arm64 and x86_64 code. No developer tools are needed to copy the app.
 
 This is an ad hoc signed development build. It has no Developer ID identity or Apple notarization. Gatekeeper may block opening it. For additional information, see [Apple’s guidance for downloaded apps](https://support.apple.com/en-us/102445). A local build from the supplied source is another option.
 
 DMG SHA-256
 
 ```text
-35ac4f931261c571fde4353d4456205981f14231421786022c8872f4883f273a
+c57e85e04899bc224da13f7fdd439cf8ebc34f51f4fedd45c5731a7495ba7170
 ```
 
 ## Installing on Windows
 
-Close all Lantern windows before updating. For Windows x64, run `Lantern-Setup-4.0.0-x64.exe`, read the terms to the end and check the agreement box. Setup adds Start menu shortcuts under your Windows account and keeps the existing profile. The installer is unsigned. It checks for [Microsoft WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and does not change the default browser. A source build is optional.
+Close all Lantern windows before updating. For Windows x64, run `Lantern-Setup-4.1.0-x64.exe`, read the terms to the end and check the agreement box. Setup adds Start menu shortcuts under your Windows account and keeps the existing profile. The installer is unsigned. It checks for [Microsoft WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and does not change the default browser. A source build is optional.
 
 Installer SHA-256
 
 ```text
-e212e8caae1f7eef428c3dae3ba366198536fa90cef572f27bfdaca1038c4e9a
+851a2fe898702c9d1430bbe5f3dc5c447cfe6827e03e214e357e3cef7d8f7d40
 ```
 
 ## Windows startup repair carried over from 3.6.1

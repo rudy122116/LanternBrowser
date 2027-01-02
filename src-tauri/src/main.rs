@@ -8,6 +8,7 @@ mod filter_cache;
 #[cfg_attr(windows, path = "windows_flyout.rs")]
 mod flyout;
 mod popup;
+mod private_web;
 mod profiles;
 mod settings;
 mod startup;
@@ -43,6 +44,7 @@ enum Msg {
     Library(Result<V>),
     Chrome(String),
     Suggestions(u64, Vec<String>),
+    WebAnswer(u64, private_web::Answer),
     #[cfg(not(windows))]
     Panel(u64, String),
     Page(u64, V),
@@ -177,6 +179,7 @@ struct App {
     ratio: u32,
     updater: updater::Updater,
     autocomplete: suggest::Worker,
+    web_search: private_web::Worker,
     flyout: flyout::Flyout,
     left: u32,
     top: u32,
@@ -609,9 +612,7 @@ impl App {
         self.emit(json!(["rules", self.policy.borrow().rules.summary()]))
     }
     fn configure(&mut self, p: V) -> Result<()> {
-        if p["engine"] == "Lantern Local (Alpha)"
-            || p["onlineSuggest"] != true
-            || p["suggestions"] != true
+        if settings::protected_engine(&p) || p["onlineSuggest"] != true || p["suggestions"] != true
         {
             self.autocomplete.cancel();
         }
@@ -927,10 +928,19 @@ impl App {
             }
             #[cfg(not(windows))]
             Msg::Panel(instance, text) => self.panel_message(instance, &text)?,
+            Msg::WebAnswer(id, answer) => {
+                self.web_search.finish();
+                if self.policy.borrow().prefs["engine"] == settings::PRIVATE_WEB {
+                    match answer {
+                        Ok(hits) => self.emit(json!(["webAnswer", id, hits]))?,
+                        Err(reason) => self.emit(json!(["webAnswer", id, [], reason]))?,
+                    }
+                }
+            }
             Msg::Suggestions(id, items) => {
                 let p = &self.policy.borrow().prefs;
                 if !self.private
-                    && p["engine"] != "Lantern Local (Alpha)"
+                    && !settings::protected_engine(p)
                     && p["onlineSuggest"] == true
                     && p["suggestions"] == true
                 {
@@ -991,10 +1001,24 @@ impl App {
                             self.emit(json!(["update", "error", "Check for updates again."]))?;
                         }
                     }
+                    "privateWeb" => {
+                        let policy = self.policy.borrow();
+                        let result = if policy.prefs["engine"] != settings::PRIVATE_WEB
+                            || policy.restricted(private_web::HOST)
+                        {
+                            Err("disabled")
+                        } else {
+                            self.web_search
+                                .submit(&self.proxy, id, a[2].as_str().unwrap_or(""))
+                        };
+                        if let Err(reason) = result {
+                            self.emit(json!(["webAnswer", id, [], reason]))?;
+                        }
+                    }
                     "suggest" if !self.private => {
                         let p = &self.policy.borrow().prefs;
                         if p["suggestions"] == true
-                            && p["engine"] != "Lantern Local (Alpha)"
+                            && !settings::protected_engine(p)
                             && p["onlineSuggest"] == true
                         {
                             self.autocomplete.query(
@@ -1530,6 +1554,7 @@ fn run() -> Result<()> {
         ratio: 50,
         updater: Default::default(),
         autocomplete: Default::default(),
+        web_search: Default::default(),
         flyout: Default::default(),
         left: 0,
         top: 88,

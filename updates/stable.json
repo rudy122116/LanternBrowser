@@ -1,15 +1,15 @@
 {
-  "version": "4.0.0",
+  "version": "4.1.0",
   "windows": {
-    "size": 2048851,
-    "sha256": "e212e8caae1f7eef428c3dae3ba366198536fa90cef572f27bfdaca1038c4e9a"
+    "size": 2060577,
+    "sha256": "851a2fe898702c9d1430bbe5f3dc5c447cfe6827e03e214e357e3cef7d8f7d40"
   },
   "macos": {
-    "size": 4255704,
-    "sha256": "35ac4f931261c571fde4353d4456205981f14231421786022c8872f4883f273a"
+    "size": 4291103,
+    "sha256": "c57e85e04899bc224da13f7fdd439cf8ebc34f51f4fedd45c5731a7495ba7170"
   },
   "source": {
-    "size": 1226226,
-    "sha256": "7e3faa6ffe60eff9bdfc086c168aee311e9816740b0cb801f0338b96503ef20f"
+    "size": 1237100,
+    "sha256": "f486bf644020f0f085c9c2ef087a0948bdf0c9ae27bae0dc366508981f13bcec"
   }
 }

@@ -416,6 +416,14 @@ fn incremental_profile_updates_merge_in_order() -> Result<()> {
 
 // Never send the normal profile, saved sessions, URLs or custom assets into
 // a private window. Only copy visual choices and protection preferences.
+pub const PRIVATE_WEB: &str = "Lantern Private Web (Alpha)";
+pub fn protected_engine(p: &serde_json::Value) -> bool {
+    matches!(
+        p["engine"].as_str(),
+        Some(PRIVATE_WEB | "Lantern Local (Alpha)")
+    )
+}
+
 pub fn private_state(state: &Value) -> Value {
     let mut prefs = serde_json::json!({"remember":false,"restore":false,"home":"","noRemoteArt":true,"wall":"Mist","block":true,"cosmetic":true,"stripTracking":true,"shieldDetails":false,"fingerprint":"Balanced","lists":""});
     for key in [
@@ -470,6 +478,10 @@ pub fn private_state(state: &Value) -> Value {
         if let Some(v) = state["prefs"].get(key) {
             prefs[key] = v.clone();
         }
+    }
+    // Carry only the built-in privacy choices, never custom URLs or profile data.
+    if protected_engine(&state["prefs"]) {
+        prefs["engine"] = state["prefs"]["engine"].clone();
     }
     if state["prefs"]["fingerprint"] == "Strict" {
         prefs["fingerprint"] = "Strict".into();

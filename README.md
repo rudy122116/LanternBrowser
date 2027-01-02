@@ -9,13 +9,13 @@ Lantern pairs a customizable toolbar and start page with the web engine already 
 
 ## Downloads
 
-**Version 4.0.0** · [Verify SHA-256 checksums](downloads/4.0.0/SHA256SUMS.txt)
+**Version 4.1.0** · [Verify SHA-256 checksums](downloads/4.1.0/SHA256SUMS.txt)
 
 | Platform | Download | Installation |
 | --- | --- | --- |
-| Windows x64 | [Windows installer (.exe)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/4.0.0/Lantern-Setup-4.0.0-x64.exe) | Close Lantern, run Setup, then launch from Start. Requires [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). |
-| macOS 12+ · Apple silicon and Intel | [Universal disk image (.dmg)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/4.0.0/Lantern-4.0.0-universal.dmg) | Open the image, drag Lantern into Applications, then eject the image. |
-| Source | [Source archive (.zip)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/4.0.0/Lantern-4.0.0.zip) | Extract the archive and follow the [build guide](GUIDE.md#building-from-the-archive). |
+| Windows x64 | [Windows installer (.exe)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/4.1.0/Lantern-Setup-4.1.0-x64.exe) | Close Lantern, run Setup, then launch from Start. Requires [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). |
+| macOS 12+ · Apple silicon and Intel | [Universal disk image (.dmg)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/4.1.0/Lantern-4.1.0-universal.dmg) | Open the image, drag Lantern into Applications, then eject the image. |
+| Source | [Source archive (.zip)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/4.1.0/Lantern-4.1.0.zip) | Extract the archive and follow the [build guide](GUIDE.md#building-from-the-archive). |
 
 > **Development builds.** The Windows installer is unsigned. The Mac app is ad hoc signed and has no Apple notarization. Both packages were cross-built on Linux and checked for integrity. Native installation and real provider sign-in still need testing.
 
@@ -24,6 +24,12 @@ Lantern pairs a customizable toolbar and start page with the web engine already 
 Close other profiles and site apps before updating. In 3.9.3 or later, choose **Settings → About Lantern → Update & close** when an update is available. Startup checks are enabled by default for new profiles. Lantern verifies the file, opens Windows Setup or the Mac disk image and then closes. Finish the installation in the system interface. [How updates work](PUBLISHING.md)
 
 **Settings → Security → Disable website JavaScript** reloads open sites and resets their back history. Save your work first.
+
+## New in 4.1.0
+
+- Choose **Settings → Search → Search engine → Lantern Private Web (Alpha)** for online results. DuckDuckGo receives submitted queries and can see the connection’s IP address. Lantern keeps drafts, profile details, cookies and browsing history out of the request.
+- **Lantern Local (Alpha)** stays offline. The update preserves your chosen provider.
+- [Search privacy, limitations and testing](GUIDE.md#410--private-web-search)
 
 ## New in 4.0.0
 

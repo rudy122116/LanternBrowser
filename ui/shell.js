@@ -868,10 +868,9 @@ function refreshAddress() {
     here()
       .split(".")
       .some((part) => part.startsWith("xn--"));
-  field.placeholder =
-    p.engine === LOCAL_ENGINE
-      ? LOCAL_ENGINE
-      : tr("Search or enter website name");
+  field.placeholder = lanternSearch(p.engine)
+    ? p.engine
+    : tr("Search or enter website name");
   $("#address").classList.toggle("idnWarn", !!idn);
   $("#address").title = idn
     ? "Internationalized hostname shown in ASCII. Check the spelling before continuing."
@@ -902,7 +901,7 @@ function createTabNode(t) {
     '"><button class="tabName" data-tab="' +
     t.id +
     '" title="' +
-    esc(t.url || (t.localTerm ? LOCAL_ENGINE : tr("Start Page"))) +
+    esc(t.url || (t.localTerm ? t.title : tr("Start Page"))) +
     '">' +
     (p.tabIcons ? (t.url ? logo({ url: t.url }, true) : icon("home")) : "") +
     '<span class="clip">' +
@@ -1018,7 +1017,7 @@ function draw(reuseHeight = false) {
 }
 let recentlyClosed = [],
   engineVersion = "",
-  version = "4.0.0",
+  version = "4.1.0",
   noteTimer;
 const logoHTML =
   '<svg class="brand" role="img" aria-label="Lantern" viewBox="0 0 128 128" style="stroke:none"><rect width="128" height="128" rx="31" fill="#15161b"/><g fill="#ffae45"><path d="M47 41V31a17 17 0 0 1 34 0v10h-5V31a12 12 0 0 0-24 0v10zM46 38h3v-6h30v6h3l11 9q2 4-3 4H37q-5 0-3-4zM41 54h6l-8 28 6 13h-6l-6-13zm46 0h-6l8 28-6 13h6l6-13zM39 97h50q3 0 4 3l3 6q1 4-4 4H36q-5 0-4-4l3-6q1-3 4-3z"/><path fill-rule="evenodd" d="M51 54h26l7 27-6 12H50l-6-12zm13 6-3 10-11 3 11 3 3 11 3-11 11-3-11-3z"/></g></svg>';
@@ -1127,6 +1126,7 @@ function historyHost(entry) {
 function start() {
   $("#start").classList.toggle("localPage", !!current.localTerm);
   $("#gallery").hidden = !!current.localTerm;
+  if (current.web) return privateWeb.render();
   if (current.localTerm) return localSearch.render();
   if (privateMode) return incognitoStart();
   if (safariHomeActive() && !p.safariWidgets) return renderCoast("");
@@ -1705,6 +1705,7 @@ const localSearch = (() => {
     if (text.length > 512)
       return notice("Use 512 characters or fewer for Lantern Local.");
     if (current.url || (p.newSearch && !current.localTerm)) add("");
+    delete current.web;
     current.localTerm = text;
     current.localScope = "all";
     current.title = LOCAL_ENGINE;
@@ -1796,6 +1797,123 @@ const localSearch = (() => {
   return { find, open, render };
 })();
 
+// Only explicit submissions from the trusted browser shell start a lookup.
+// Tab properties never enter the profile, which persists just session URLs.
+const privateWeb = (() => {
+  let sequence = 0;
+  const errors = {
+    limited:
+      "DuckDuckGo asked for verification or limited searches. Try again later.",
+    network:
+      "The search service could not be reached. Check the connection and try again.",
+    unavailable: "DuckDuckGo returned an unreadable response. Try again later.",
+    busy: "Other searches are still finishing. Try again shortly.",
+    invalid: "Enter a search of up to 512 characters.",
+    disabled: "Web search is disabled by the search engine or site settings.",
+  };
+  function open(term) {
+    if (p.engine !== WEB_ENGINE) return notice(errors.disabled);
+    if (!term || term.length > 512 || /[\x00-\x1f\x7f]/.test(term))
+      return notice(errors.invalid);
+    if (/^!\S+\s/.test(term))
+      return notice("Remove the ! shortcut to search privately.");
+    if (current.url || (p.newSearch && !current.localTerm)) add("");
+    const id = ++sequence;
+    current.web = { id, loading: true };
+    current.localTerm = term;
+    current.localScope = "all";
+    current.title = WEB_ENGINE;
+    selectTab(current);
+    $("main").scrollTop = 0;
+    send("privateWeb", id, term);
+  }
+  function receive(id, hits, error) {
+    const tab = tabs.find((t) => t.web?.id === id);
+    if (!tab || !tab.web.loading || p.engine !== WEB_ENGINE) return;
+    tab.web = { id, error, hits: Array.isArray(hits) ? hits.slice(0, 12) : [] };
+    if (tab === current && $("#webBody")) fill();
+  }
+  function fill() {
+    const area = $("#webBody"),
+      { loading, hits, error } = current.web;
+    area.setAttribute("aria-busy", String(!!loading));
+    if (loading) {
+      area.innerHTML =
+        '<div class="webStatus" role="status">Searching the web…</div>';
+      return;
+    }
+    if (error || !hits?.length) {
+      area.innerHTML =
+        '<div class="webStatus" role="status"><b>' +
+        (error ? "Search unavailable" : "No web results") +
+        "</b><p>" +
+        (error
+          ? errors[error] || errors.unavailable
+          : "Try a shorter phrase or different keywords.") +
+        "</p></div>";
+      return;
+    }
+    area.replaceChildren();
+    for (const hit of hits) {
+      const url = safeUrl(hit?.url);
+      if (!url || !hit.title) continue;
+      const link = document.createElement("button");
+      link.className = "webHit";
+      link.dataset.url = url;
+      link.title = url;
+      link.innerHTML =
+        '<small dir="ltr"></small><b dir="auto"></b><span dir="auto"></span>';
+      link.children[0].textContent = new URL(url).hostname;
+      link.children[1].textContent = hit.title;
+      link.children[2].textContent = hit.snippet || "";
+      area.append(link);
+    }
+  }
+  function render() {
+    const panel = $("#start");
+    panel.previousMarkup = null;
+    panel.innerHTML =
+      '<section class="localResults webResults"><div class="localBrand">' +
+      logoHTML +
+      'Private Web <span>Alpha</span><button data-act="start" title="' +
+      esc(tr("Start Page")) +
+      '">' +
+      icon("home") +
+      "</button></div>" +
+      '<label class="homesearch">' +
+      icon("search") +
+      '<input autocomplete="off" spellcheck="false" maxlength="512" id="webInput" aria-label="Search the web"><button id="webRun" title="Search the web">' +
+      icon("forward") +
+      "</button></label>" +
+      '<div class="webMeta">' +
+      icon("shield") +
+      "<details><summary>Web results from DuckDuckGo</summary><p>DuckDuckGo receives the submitted words and can see your connection’s IP address. Lantern sends no browser cookies, profile, history or drafts with the search. Opening a result connects you to the website in a new tab using your usual browsing settings.</p></details></div>" +
+      '<div id="webBody" aria-live="polite"></div></section>';
+    const input = $("#webInput");
+    input.value = current.localTerm;
+    input.onkeydown = (e) => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        completion.submit(input);
+      }
+    };
+    $("#webRun").onclick = () => completion.submit(input);
+    fill();
+  }
+  function reset() {
+    // Do not leave an old online form active after switching to an offline engine.
+    if (!p || p.engine === WEB_ENGINE) return;
+    for (const tab of tabs)
+      if (tab.web) {
+        delete tab.web;
+        delete tab.localTerm;
+        delete tab.localScope;
+        tab.title = "";
+      }
+  }
+  return { open, render, receive, reset };
+})();
+
 const completion = (() => {
   const box = $("#suggest");
   let input,
@@ -1835,6 +1953,7 @@ const completion = (() => {
     cancel();
     conceal();
     input = null;
+    typed = "";
     rows = [];
     index = -1;
   }
@@ -1842,9 +1961,11 @@ const completion = (() => {
     let query;
     const url = address(text, p, (s) => (query = s));
     close();
-    if (query && p.engine === LOCAL_ENGINE) {
+    if (query && lanternSearch(p.engine)) {
       node.blur();
-      return localSearch.open(query);
+      return p.engine === WEB_ENGINE
+        ? privateWeb.open(query)
+        : localSearch.open(query);
     }
     if (!url)
       return notice("Enter a search or an HTTP(S) URL without credentials");
@@ -1920,7 +2041,7 @@ const completion = (() => {
         ? ""
         : node.value.trim();
     const key = typed.toLowerCase();
-    if (p.engine === LOCAL_ENGINE) {
+    if (lanternSearch(p.engine)) {
       if (p.suggestions && key && key.length <= 160) {
         rows = localSearch.find(typed, 6).hits;
         let query;
@@ -1930,7 +2051,10 @@ const completion = (() => {
             kind: "search",
             query,
             title: query,
-            detail: LOCAL_ENGINE,
+            detail:
+              p.engine === WEB_ENGINE
+                ? "Private Web · DuckDuckGo"
+                : LOCAL_ENGINE,
           });
       }
       return render();
@@ -1993,7 +2117,7 @@ const completion = (() => {
           if (
             ticket !== seq ||
             !input ||
-            p.engine === LOCAL_ENGINE ||
+            lanternSearch(p.engine) ||
             !p.onlineSuggest ||
             !p.suggestions ||
             privateMode
@@ -2013,7 +2137,7 @@ const completion = (() => {
       !waiting ||
       ticket !== seq ||
       privateMode ||
-      p.engine === LOCAL_ENGINE ||
+      lanternSearch(p.engine) ||
       !p.onlineSuggest ||
       !p.suggestions ||
       !Array.isArray(items)
@@ -3215,6 +3339,7 @@ function go(u, newTab = false) {
   else {
     const reuse =
       current.url && !pair && !side && !busy() && !current.sleep && !vertical();
+    delete current.web;
     delete current.localTerm;
     delete current.localScope;
     current.url = u;
@@ -4028,8 +4153,8 @@ const groups = [
     [
       "engine",
       "Search engine",
-      [...Object.keys(engines), "Custom", LOCAL_ENGINE],
-      "Lantern Local (Alpha) searches this device and a small built-in site directory. No online suggestions, bangs or saved queries.",
+      [...Object.keys(engines), "Custom", LOCAL_ENGINE, WEB_ENGINE],
+      "Private Web sends submitted words to DuckDuckGo, which can see your IP address. No cookies, profile data or typed drafts are sent with the search. Local stays offline. Neither saves search terms.",
     ],
     [
       "suggestions",
@@ -4041,7 +4166,7 @@ const groups = [
       "onlineSuggest",
       "Online suggestions",
       "bool",
-      "With suggestions on, send partial searches to DuckDuckGo. Off in private windows and Lantern Local.",
+      "With suggestions on, send partial searches to DuckDuckGo. Off in private windows, Lantern Local and Private Web.",
     ],
     [
       "recentSearches",
@@ -4312,7 +4437,13 @@ function keyButton(a) {
 }
 function row([k, label, type, desc]) {
   label = tr(label);
-  const value = p[k],
+  const inactive =
+    lanternSearch(p.engine) &&
+    ["onlineSuggest", "recentSearches", "searchBangs"].includes(k);
+  if (inactive)
+    desc =
+      "Off for this engine. Your preference is kept for other search engines.";
+  const value = inactive ? false : p[k],
     attrs = ' data-pref="' + k + '" aria-label="' + esc(label) + '" ';
   let control = "";
   if (type === "inEditor" && !$("#search").value.trim()) return "";
@@ -4430,7 +4561,8 @@ function row([k, label, type, desc]) {
       '<input type="checkbox" ' +
       attrs +
       (value ? "checked " : "") +
-      ((type === "gpu" && platform !== "linux") ||
+      (inactive ||
+      (type === "gpu" && platform !== "linux") ||
       (type === "win" && platform !== "windows")
         ? "disabled"
         : "") +
@@ -4823,6 +4955,7 @@ function act(a) {
       break;
     case "start":
       if (current.localTerm) {
+        delete current.web;
         delete current.localTerm;
         delete current.localScope;
         current.title = "";
@@ -5166,7 +5299,13 @@ function change(e) {
       .querySelectorAll('[data-pref="' + k + '"]')
       .forEach((el) => (el.checked = !!p[k]));
   if (["liquidGlass", "solid", "safariHome", "safariSites"].includes(k)) rows();
-  if (k === "engine") refreshAddress();
+  if (k === "engine") {
+    completion.close();
+    privateWeb.reset();
+    rows();
+    updateBar();
+    if (!current.url) start();
+  }
   if (k === "remember" && !p.remember) {
     recentlyClosed = [];
     resetReport();
@@ -5238,6 +5377,8 @@ $("#import").onchange = async (e) => {
     if (f.size > 500000) throw Error("file size");
     const next = validPrefs(JSON.parse(await f.text()));
     db.prefs = p = next;
+    privateWeb.reset();
+    completion.close();
     completion.clean();
     localizeChrome();
     theme();
@@ -5299,7 +5440,11 @@ document.addEventListener("click", (e) => {
   } else if ((t = hit("[data-list]")))
     go(db[t.dataset.list][+t.dataset.index].url);
   else if ((t = hit("[data-url]")))
-    go(t.dataset.url, p.favNew && t.hasAttribute("data-fav"));
+    go(
+      t.dataset.url,
+      t.classList.contains("webHit") ||
+        (p.favNew && t.hasAttribute("data-fav")),
+    );
   else if ((t = hit("[data-close]")))
     closeTab(tabs.find((v) => v.id === +t.dataset.close));
   else if ((t = hit("[data-tab]"))) selectTab(tabsById.get(+t.dataset.tab));
@@ -5643,6 +5788,7 @@ function init(state, os) {
   setTimeout(present, 120);
 }
 window.receive = ([kind, id, value, finished]) => {
+  if (kind === "webAnswer") return privateWeb.receive(id, value, finished);
   if (kind === "suggestions") return completion.results(id, value);
   if (kind === "panelAction") return floating.action(id, value);
   if (kind === "outside") return floating.outside();

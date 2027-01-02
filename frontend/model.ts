@@ -1,4 +1,8 @@
 const LOCAL_ENGINE = "Lantern Local (Alpha)";
+const WEB_ENGINE = "Lantern Private Web (Alpha)";
+function lanternSearch(name: string): boolean {
+  return name === LOCAL_ENGINE || name === WEB_ENGINE;
+}
 const engines: Record<string, string> = {
   DuckDuckGo: "https://duckduckgo.com/?q=",
   Google: "https://www.google.com/search?q=",
@@ -249,7 +253,7 @@ function address(
   s = s.trim();
   if (!s) return "";
   const match = s.match(/^!(g|ddg|w|yt|gh)\s+(.+)$/i);
-  if (p.engine !== LOCAL_ENGINE && p.searchBangs && match) {
+  if (!lanternSearch(p.engine) && p.searchBangs && match) {
     onQuery?.(s);
     return bangs[match[1].toLowerCase()] + encodeURIComponent(match[2]);
   }
@@ -273,7 +277,7 @@ function address(
     if (u) return u;
   }
   onQuery?.(s);
-  if (p.engine === LOCAL_ENGINE) return "";
+  if (lanternSearch(p.engine)) return "";
   const q = encodeURIComponent(s);
   if (p.engine === "Custom") return safeUrl(p.custom.replace("{q}", q));
   return (engines[p.engine] || engines.DuckDuckGo) + q;

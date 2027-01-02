@@ -4,6 +4,7 @@ for (const [file, packed] of [
   ["production", true],
   ["search", true],
   ["local", true],
+  ["private-web", true],
   ["overlays", true],
   ["profiles", true],
   ["popup", true],

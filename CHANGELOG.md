@@ -1,5 +1,12 @@
 # Lantern release notes
 
+## 4.1.0 · Private Web search
+
+- Add opt-in web results through a dedicated cookie-free Rust client. Search only on submission and display text results inside Lantern.
+- Preserve offline Local and both Lantern privacy choices in incognito. Never silently retry with another provider.
+- Test request headers and form data on loopback, parser limits, invalid links, stale replies and engine switching. The public provider could not be contacted from the build environment.
+- [Downloads and checksums](downloads/4.1.0)
+
 ## 4.0.0 · New browser design and Lantern Local
 
 - Introduce a centered page title, separate window controls, an expanded address field, compact tab accents and refreshed Settings, menus and Start Page.

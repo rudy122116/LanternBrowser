@@ -1,5 +1,9 @@
 "use strict";
 const LOCAL_ENGINE = "Lantern Local (Alpha)";
+const WEB_ENGINE = "Lantern Private Web (Alpha)";
+function lanternSearch(name) {
+    return name === LOCAL_ENGINE || name === WEB_ENGINE;
+}
 const engines = {
     DuckDuckGo: "https://duckduckgo.com/?q=",
     Google: "https://www.google.com/search?q=",
@@ -246,7 +250,7 @@ function address(s, p, onQuery) {
     if (!s)
         return "";
     const match = s.match(/^!(g|ddg|w|yt|gh)\s+(.+)$/i);
-    if (p.engine !== LOCAL_ENGINE && p.searchBangs && match) {
+    if (!lanternSearch(p.engine) && p.searchBangs && match) {
         onQuery?.(s);
         return bangs[match[1].toLowerCase()] + encodeURIComponent(match[2]);
     }
@@ -266,7 +270,7 @@ function address(s, p, onQuery) {
             return u;
     }
     onQuery?.(s);
-    if (p.engine === LOCAL_ENGINE)
+    if (lanternSearch(p.engine))
         return "";
     const q = encodeURIComponent(s);
     if (p.engine === "Custom")

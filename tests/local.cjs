@@ -84,6 +84,7 @@ const html = fs.readFileSync(
       "Kagi",
       "Custom",
       engine,
+      "Lantern Private Web (Alpha)",
     ]);
     await select.selectOption({ label: engine });
     await page.keyboard.press("Escape");
