@@ -79,18 +79,12 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
     }, art);
     await lab.setViewportSize({ width: 1920, height: 1080 });
     for (const mode of ["Separate", "Compact"]) {
-      for (const name of [
-        "Lantern",
-        "Studio",
-        "Sprint",
-        "Vista",
-        "Still",
-        "Orbit",
-      ]) {
+      for (const name of ["Split", "Left", "Center", "Right"]) {
         await lab.evaluate(
-          ([name, mode]) => {
-            p.tabs = mode;
-            setDesign(name);
+          ([align, tabs]) => {
+            p.tabs = tabs;
+            p.homeAlign = align;
+            theme();
             draw();
           },
           [name, mode],
@@ -111,7 +105,8 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
     }
     await lab.evaluate(() => {
       p.tabs = "Separate";
-      setDesign("Lantern");
+      p.homeAlign = "Split";
+      theme();
       draw();
     });
     for (const pick of ["L", "C", "R", "A"]) {
@@ -155,57 +150,68 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
       ),
     );
     await lab.click("#gallery");
-    assert.equal(await lab.locator("#pop [data-design]").count(), 6);
-    if (process.env.PREVIEW)
-      await lab.screenshot({ path: "../DesignPicker.png" });
-    await lab.click('#pop [data-design="Sprint"]');
-    assert.equal(await lab.evaluate(() => p.homeStyle), "Sprint");
-    for (const [layoutName, wallName] of Object.entries({
-      Lantern: "Haven",
-      Orbit: "Bloom",
-      Sprint: "Voltage",
-      Vista: "Haven",
-      Studio: "Grove",
-      Still: "Haven",
-    })) {
+    assert.equal(await lab.locator("#pop [data-block]").count(), 6);
+    await lab.click('#pop [data-block="S"] [data-shift="-1"]');
+    assert.equal(await lab.evaluate(() => p.homeOrder), "SHFBWT");
+    await lab
+      .locator('#pop [data-block="T"] span')
+      .dragTo(lab.locator('#pop [data-block="B"]'));
+    assert.equal(await lab.evaluate(() => p.homeOrder), "SHFTBW");
+    await lab.uncheck('#pop [data-pref="homeHeading"]');
+    assert.equal(await lab.locator("#start .hero").count(), 0);
+    await lab.check('#pop [data-pref="homeHeading"]');
+    await lab.click('#pop [data-act="studio"]');
+    const slider = lab.locator('input[data-pref="homeSearchWidth"]');
+    assert.match(
+      await slider.evaluate((el) => getComputedStyle(el).backgroundImage),
+      /linear-gradient/,
+    );
+    await slider.evaluate((el) => {
+      el.value = 66;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await lab.waitForFunction(() => p.homeSearchWidth === 66);
+    await slider.dispatchEvent("change");
+    assert.equal(
       await lab.evaluate(
-        ([name, wallKey]) => {
-          p.wall = wallKey;
-          setDesign(name);
-          setBundle(name === "Studio" ? "Work" : "Balanced");
-          p.tasks = true;
-          start();
-        },
-        [layoutName, wallName],
-      );
-      await lab.mouse.move(1100, 65);
-      await lab.waitForTimeout(230);
-      assert.equal(
-        await lab.evaluate(() => document.documentElement.dataset.home),
-        layoutName,
-      );
-      if (process.env.PREVIEW)
-        await lab.screenshot({ path: "../Home-" + layoutName + ".png" });
-      await lab.setViewportSize({ width: 820, height: 560 });
-      await lab.evaluate(() => act("toggleRail"));
-      await lab.waitForTimeout(80);
-      assert(
-        await lab.evaluate(
-          () =>
-            document.querySelector("main").scrollWidth <=
-            document.querySelector("main").clientWidth + 1,
-        ),
-        layoutName + " overflow",
-      );
-      await lab.evaluate(() => act("toggleRail"));
-      await lab.setViewportSize({ width: 1280, height: 840 });
-    }
-    await lab.click("[data-act=expandHome]");
-    assert(await lab.isVisible("#taskText"));
+        () =>
+          msg.filter((m) => m[0] === "save").at(-1)[1].prefs.homeSearchWidth,
+      ),
+      66,
+    );
+    await lab.keyboard.press("Escape");
+    assert(
+      await lab.evaluate(
+        () =>
+          Math.abs(
+            $("#start .homesearch").offsetWidth /
+              $("#start .homesearch").parentElement.offsetWidth -
+              0.66,
+          ) < 0.01,
+      ),
+    );
     await lab.evaluate(() => {
-      setDesign("Studio");
+      p.homeWidth = 480;
+      p.widgetColumns = 4;
+      p.homeClockSize = 72;
+      theme();
+      start();
+    });
+    await lab.setViewportSize({ width: 820, height: 560 });
+    await lab.evaluate(() => act("toggleRail"));
+    assert(
+      await lab.evaluate(
+        () => $("main").scrollWidth <= $("main").clientWidth + 1,
+      ),
+    );
+    await lab.evaluate(() => {
+      act("toggleRail");
+      p.homeWidth = 920;
+      p.widgetColumns = 3;
+      theme();
       setBundle("Work");
     });
+    await lab.setViewportSize({ width: 1280, height: 840 });
     await lab.fill("#expr", "(48+12)/4");
     assert.equal(await lab.innerText("#answer"), "15");
     await lab.fill("#quantity", "10");
@@ -273,9 +279,9 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
         () => db.setups.length === 1 && !("block" in db.setups[0].values),
       ),
     );
-    await lab.click('#rows [data-design="Orbit"]');
+    await lab.click('#rows [data-block="S"] [data-shift="1"]');
     await lab.click("[data-use-setup]");
-    assert.equal(await lab.evaluate(() => p.homeStyle), "Studio");
+    assert.equal(await lab.evaluate(() => p.homeOrder), "SHFTBW");
     assert(
       await lab.evaluate(() => {
         const previous = p.wall;
@@ -1023,7 +1029,7 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
     assert.equal(await page.evaluate(() => p.wall), "Alpine");
     await page.keyboard.press("Control+,");
     for (let i = 0; i < 22; i++) await page.click('[data-cat="' + i + '"]');
-    assert.equal(await page.evaluate(() => groups.flat().length), 202);
+    assert.equal(await page.evaluate(() => groups.flat().length), 210);
     await page.click('[data-cat="17"]');
     assert.equal(await page.evaluate(() => Object.keys(palettes).length), 32);
     await page.click('[data-pref="denyCamera"]');

@@ -1,0 +1,3 @@
+ccbc1e2ab5daeaca0fe3bf7c2712aafcd9f9cdfc3c091cb2a3196fb1d394a737  Lantern-Setup-4.3.0-x64.exe
+d1da85727a017f11e3726da9eecffd2a208691e7545379222d7dbe1f0ea612ac  Lantern-4.3.0-universal.dmg
+3ae7e27d582df3be38336d241730f0a7748e02641520ea8405d51c24028f0119  Lantern-4.3.0.zip

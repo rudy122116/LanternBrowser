@@ -49,6 +49,14 @@ for (const [id, b] of Object.entries(all))
     ? base
     : extra)[id] = b;
 chunk("catalog", JSON.stringify(extra));
+const photos = {};
+for (const file of fs.readdirSync("ui/art/search").sort()) {
+  if (/^[a-z0-9-]+\.webp$/.test(file))
+    photos[file.slice(0, -5)] =
+      "data:image/webp;base64," +
+      fs.readFileSync("ui/art/search/" + file).toString("base64");
+}
+chunk("photos", JSON.stringify(photos));
 const stats = read("web.js");
 let rt = read("runtime.js"),
   lang = rt.indexOf("const locales ="),

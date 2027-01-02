@@ -103,6 +103,63 @@ const html = fs.readFileSync(
     assert.equal(await first.innerText(), "Mars");
     await search('"solar system" -universe');
     assert.equal(await first.innerText(), "Solar System");
+    await search("photos");
+    const category = async (name) =>
+      page
+        .locator("#webFilters button")
+        .filter({ hasText: new RegExp("^" + name + "$") })
+        .click();
+    await category("Photos");
+    await page.evaluate(fs.readFileSync("ui/packed/photos.js", "utf8"));
+    assert.equal(
+      await page.locator('.webHit img[src^="data:image/webp"]').count(),
+      3,
+    );
+    await search("headphones");
+    await category("Shopping");
+    assert((await page.locator(".webHit").count()) >= 2);
+    assert.equal(
+      await page.locator('.webHit:not([data-url^="https://"])').count(),
+      0,
+    );
+    await search("blender");
+    await category("Videos");
+    assert((await page.locator(".webHit").count()) >= 3);
+    await search("atlascanary");
+    const file = async (pages) => {
+      const chooser = page.waitForEvent("filechooser");
+      await page.click("#addPack");
+      await (
+        await chooser
+      ).setFiles({
+        name: "index.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(
+          JSON.stringify({ format: "lantern-index-1", pages }),
+        ),
+      });
+    };
+    await file([
+      [
+        "https://example.org/atlas",
+        "Atlascanary <img>",
+        "A collection of maps",
+        "Maps",
+      ],
+    ]);
+    await page.waitForSelector(".webHit");
+    await category("Maps");
+    assert.equal(await first.innerText(), "Atlascanary <img>");
+    assert.equal(await page.locator(".webHit img").count(), 0);
+    await file([["javascript:alert(1)", "Atlascanary", "no", "Maps"]]);
+    await page.waitForTimeout(100);
+    assert.equal(await first.innerText(), "Atlascanary <img>");
+    await page.click("#removePack");
+    assert(await page.isVisible(".webEmpty"));
+    assert.doesNotMatch(
+      await page.evaluate(() => JSON.stringify(msg)),
+      /atlascanary/i,
+    );
     await search("canary");
     await page.click("#indexButton");
     assert.deepEqual(

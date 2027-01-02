@@ -15,6 +15,7 @@ fn main() {
         }
         let stem = file.file_stem().unwrap().to_str().unwrap();
         if stem == "catalog"
+            || stem == "photos"
             || (stem.starts_with("lang-")
                 && stem.len() == 7
                 && stem[5..].bytes().all(|c| c.is_ascii_lowercase()))

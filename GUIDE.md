@@ -1,18 +1,38 @@
-# Lantern 4.2.0
+# Lantern 4.3.0
 
 A desktop browser by **Rudy12**. Lantern uses Rust, Tao and Wry with a local HTML, TypeScript, JavaScript and CSS interface. Windows uses WebView2 and macOS uses WebKit.
 
-## 4.2.0 · Independent Private Web
+## 4.3.0 · Start Page and controls
+
+Select **Customize** on the Start Page. Drag a section or use its up and down buttons. Switch the header, search, favorites, tab sets, widgets and frequent sites on or off. Data stays in your profile when a section is hidden. Saved sets and frequent sites appear when there is content. The old preset page designs have been removed.
+
+Choose **Settings → Home editor** to set page width, top and section spacing, heading position, heading and clock sizes, search width and height, titles and column counts. Smaller windows reduce columns as necessary. Explicit left, center and right widget placement takes precedence over automatic columns. You can save up to eight personal setups. Edit individual widgets under **Settings → Widgets**, and adjust the wallpaper, favorite icons and clock under their existing settings.
+
+Range controls use a slim track, a compact thumb and a larger click area. Drag to preview, or use the arrow keys for fine adjustments. Changes are committed on release.
+
+## Independent Private Web
 
 Choose **Settings → Search → Search engine → Lantern Private Web (Alpha)**. Search from the address bar or Start Page. The full tab shows the result count, categories, index status and a field for refining the search. Try `rust programming`, `site:nasa.gov mars` or `"solar system" -universe`. Open a result to visit its website. Use Start Page to clear the results.
 
-Lantern builds its own small web index from 155 bundled links plus up to 80 headlines and excerpts from each of ten public feeds. It ranks titles, domains, categories and descriptions on your computer. Exact phrases, prefix matching, common typos, accents and a few English and Polish synonyms are supported. Coverage is limited. Missing pages or recent events may yield no matches. Lantern does not ask a third-party search engine to fill gaps.
+Lantern builds its own small web index from 213 bundled links plus up to 80 entries per source from 28 configured public feeds. It ranks titles, domains, categories and descriptions on your computer. Exact phrases, prefix matching, common typos, accents and a few English and Polish synonyms are supported. Coverage is limited. Missing pages or recent events may yield no matches. Lantern does not ask a third-party search engine to fill gaps.
 
 **What leaves your computer.** Queries remain in the open tab. Private Web skips remote suggestions, search shortcuts and query history. When selected, the daily refresh and the manual Refresh index button request a fixed set of public feeds over HTTPS, independently of what you type. Publishers see the connection’s IP address and the generic feed reader user agent. Expand About updates for the publisher list. Opening a result makes an ordinary website connection. Your other browser features, including update checks and wallpapers, retain their own network settings.
 
 Turn **Refresh Lantern’s web index daily** off for manual updates only. Public headlines are cached in the profile’s `public-index-v1.json`. Unavailable sources retain their previous entries. Incognito windows and site apps use only the bundled links. Former Lantern Local users move to Private Web with auto-refresh off. Other provider choices are preserved, including DuckDuckGo as a separate option.
 
-The theme picker now offers 32 refreshed palettes with flatter controls and quieter dividers. Saved Safari theme selections switch to Graphite. Liquid Glass and its animation code are removed. Standard blur, opacity, solid surfaces, accessibility options and toolbar customization remain available.
+**Search categories.** Try `headphones` in Shopping, `photos` in Photos or `blender` in Videos. News, Maps and Books are also available. Filters only show matches in the current index. Shopping links go to product or catalog pages without live price comparisons. Video results link to the publisher. Three bundled photo results have offline WebP previews derived from the Alpine, Aurora and Arc Unsplash wallpapers. All other results are text links so the search page does not load external previews.
+
+### Add more websites
+
+The optional **tools/web_index.py** utility uses Python 3.11 or later with no third-party packages. It indexes public sites you specify. Only use sites that allow indexing. The command below illustrates the syntax with a documentation domain. Replace the URL with the direct HTTPS starting page for your publisher.
+
+```sh
+python3 tools/web_index.py https://example.org/ --limit 25 --output my-index.json
+```
+
+On Windows use `py -3` in place of `python3`. Multiple starting URLs are supported. The utility checks robots.txt, stays on each specified host, waits at least two seconds between page requests and skips redirects, query strings and non-HTML pages. It reads titles and descriptions, and uses Open Graph metadata to distinguish products, images, videos, books and articles. Use `--kind Shopping`, for instance, to classify a single-purpose catalog. The selected hosts see the indexer's IP address and requested paths. The indexer never reads Lantern settings or your search terms.
+
+On a Private Web results page choose **More websites → Open index…**. Opening another file replaces the previous addition. The pack remains in memory until you remove it, switch engines or close the window. Only import trusted files. Pack contents can include misleading links, so check the displayed domains. Incognito and site apps skip imports. A pack is a UTF-8 JSON object with `format` set to `lantern-index-1` and a `pages` array of `[HTTPS URL, title, description, category]` rows. The limits are 8 MiB and 10,000 rows. Run `python3 -B tests/indexer_test.py` for offline crawler tests.
 
 The automated tests use feed fixtures and offline browser sessions. Live feed availability and native desktop installation still need testing.
 
@@ -32,7 +52,7 @@ Building this version requires Rust 1.89 or later for profile file locking. The 
 
 ## 3.9.3 · Setup recovery and in-app updates
 
-Close all Lantern windows, including private windows, and run the 4.2.0 installer once. If a previous setup failed, exit it first. On Windows, Setup waits for locked browser files, recovers missing binaries from previous backups and offers Retry with a filename. It does not force other processes to quit. The terms screen and normal OS warnings remain.
+Close all Lantern windows, including private windows, and run the 4.3.0 installer once. If a previous setup failed, exit it first. On Windows, Setup waits for locked browser files, recovers missing binaries from previous backups and offers Retry with a filename. It does not force other processes to quit. The terms screen and normal OS warnings remain.
 
 For later releases, go to **Settings → About Lantern**. Startup checks are on by default for new profiles. Existing preferences are preserved. Save any unsaved forms, finish downloads and choose **Update & close**. Lantern downloads to a new temporary directory and checks the file size and SHA-256 against the [stable manifest](https://github.com/rudy122116/LanternBrowser/blob/main/updates/stable.json) before opening Setup on Windows or the disk image on macOS. If the launcher reports failure Lantern stays open. On success, Lantern closes and the temporary files remain available to the OS installer. Finish Setup or drag the Mac app into Applications. Other open Lantern processes may need to be closed separately.
 
@@ -92,24 +112,24 @@ Right-click the toolbar or open **Settings → Icons & Toolbar → Customize too
 
 ## Installing on macOS
 
-Use the separate `Lantern-4.2.0-universal.dmg` on macOS 12 or later. Open the image in Finder, drag Lantern into Applications, eject the disk image and launch Lantern from Applications. It contains both arm64 and x86_64 code. No developer tools are needed to copy the app.
+Use the separate `Lantern-4.3.0-universal.dmg` on macOS 12 or later. Open the image in Finder, drag Lantern into Applications, eject the disk image and launch Lantern from Applications. It contains both arm64 and x86_64 code. No developer tools are needed to copy the app.
 
 This is an ad hoc signed development build. It has no Developer ID identity or Apple notarization. Gatekeeper may block opening it. For additional information, see [Apple’s guidance for downloaded apps](https://support.apple.com/en-us/102445). A local build from the supplied source is another option.
 
 DMG SHA-256
 
 ```text
-84ea766a9f1723ebbc64f1f6f302dba9c17719fe747dc4680c3bd06923dbf577
+d1da85727a017f11e3726da9eecffd2a208691e7545379222d7dbe1f0ea612ac
 ```
 
 ## Installing on Windows
 
-Close all Lantern windows before updating. For Windows x64, run `Lantern-Setup-4.2.0-x64.exe`, read the terms to the end and check the agreement box. Setup adds Start menu shortcuts under your Windows account and keeps the existing profile. The installer is unsigned. It checks for [Microsoft WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and does not change the default browser. A source build is optional.
+Close all Lantern windows before updating. For Windows x64, run `Lantern-Setup-4.3.0-x64.exe`, read the terms to the end and check the agreement box. Setup adds Start menu shortcuts under your Windows account and keeps the existing profile. The installer is unsigned. It checks for [Microsoft WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and does not change the default browser. A source build is optional.
 
 Installer SHA-256
 
 ```text
-29023efa8d6f153ac618cdc28fcdce4feb1d4f04a4ae5715d1f07d28488e7650
+ccbc1e2ab5daeaca0fe3bf7c2712aafcd9f9cdfc3c091cb2a3196fb1d394a737
 ```
 
 ## Windows startup repair carried over from 3.6.1

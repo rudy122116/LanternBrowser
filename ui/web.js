@@ -74,6 +74,69 @@ function updateReport() {
 // never scripts. New articles arrive independently of searches from the Rust feed reader.
 const privateWeb = (() => {
   const seed = `
+Photos
+Alpine lake|images.unsplash.com/photo-1470770841072-f978cf4d019e|Mountain lake, reflections and a cabin. Landscape nature wallpaper.
+Aurora|images.unsplash.com/photo-1483347756197-71ef80e95f73|Northern lights in the night sky. Nature and space wallpaper.
+Architecture|images.unsplash.com/photo-1511818966892-d7d671e672a2|Minimal architecture, geometric lines and abstract urban design.
+The Blue Marble|images.nasa.gov/details/AS17-148-22727|Earth from Apollo 17. NASA space photography.
+Earthrise|images.nasa.gov/details/AS08-14-2383|Earth above the Moon on Apollo 8. NASA space photography.
+Apollo 11 on the Moon|images.nasa.gov/details/AS11-40-5903|Buzz Aldrin on the lunar surface. NASA space photography.
+Hubble image gallery|science.nasa.gov/mission/hubble/multimedia/images/|Space images of galaxies, nebulae and stars from the Hubble telescope.
+Webb images|science.nasa.gov/mission/webb/multimedia/images/|Space photography from the James Webb Space Telescope.
+ESA image gallery|www.esa.int/ESA_Multimedia/Images|European Space Agency images of Earth and space missions.
+Mars rover photos|mars.nasa.gov/mars2020/multimedia/raw-images/|Pictures from the Perseverance rover on Mars.
+National parks|www.nps.gov/subjects/photography/index.htm|Outdoor photography and landscapes from US national parks.
+NASA Image of the Day|www.nasa.gov/image-of-the-day/|Space, planets and Earth photography.
+Videos
+Apollo 11 • NASA|www.youtube.com/watch?v=S9HdPi9Ikhk|Moon landing footage from the Apollo 11 mission. Space history.
+Big Buck Bunny|www.youtube.com/watch?v=YE7VzlLtp-4|Blender animation short film.
+Sintel|www.youtube.com/watch?v=eRsGyueVLvQ|Blender fantasy animation short film.
+Tears of Steel|www.youtube.com/watch?v=R6MlUcmOul8|A Blender science fiction short film with visual effects.
+Spring|www.youtube.com/watch?v=WhWc3b3KhnY|Blender short film about a shepherd girl and her dog.
+Blender Studio films|studio.blender.org/films/|Open movie projects, animation and production breakdowns.
+NASA+|plus.nasa.gov/|NASA space documentaries and live mission coverage.
+ESA videos|www.esa.int/ESA_Multimedia/Videos|Space missions and science videos.
+Khan Academy|www.youtube.com/@khanacademy/videos|Math and science education lessons.
+TED-Ed|www.youtube.com/@TEDEd/videos|Animated educational films on history, nature and science.
+MIT OpenCourseWare lectures|www.youtube.com/@mitocw/videos|University lectures in science, math and engineering.
+Rust conference videos|www.youtube.com/@RustVideos/videos|Rust language videos and conference talks.
+CS50|www.youtube.com/@cs50/videos|Computer science courses from Harvard.
+Python • PyCon US|www.youtube.com/@PyConUS/videos|Python programming talks and tutorials.
+Computerphile|www.youtube.com/@Computerphile/videos|Computing, software and hardware videos.
+Shopping
+MacBook Air|www.apple.com/shop/buy-mac/macbook-air|Apple Mac laptop computers. Choose a model and configuration.
+MacBook Pro|www.apple.com/shop/buy-mac/macbook-pro|Apple Mac laptop computers for creative work.
+Apple iPhone|www.apple.com/shop/buy-iphone|Apple mobile phones, models and configurations.
+Apple iPad|www.apple.com/shop/buy-ipad|Tablets, accessories and models.
+AirPods|www.apple.com/airpods/|Apple wireless headphones and earbuds.
+Apple Watch|www.apple.com/watch/|Watches and wearable accessories.
+Framework Laptop|frame.work/|Modular laptop computers, replacement parts and accessories.
+ThinkPad|www.lenovo.com/us/en/c/laptops/thinkpad/|Lenovo laptop computers.
+Microsoft Surface|www.microsoft.com/en-us/surface|Windows laptops and tablets.
+Raspberry Pi 5|www.raspberrypi.com/products/raspberry-pi-5/|Single board computer for software and hardware projects.
+Raspberry Pi Pico|www.raspberrypi.com/products/raspberry-pi-pico/|Microcontroller boards and technical specifications.
+Arduino UNO R4 WiFi|store.arduino.cc/products/uno-r4-wifi|Microcontroller board for electronics projects.
+Adafruit|www.adafruit.com/|Maker electronics, sensors, displays and accessories.
+Mechanical keyboards|www.keychron.com/collections/all-keyboards|Keychron keyboards for Windows and Mac.
+Logitech keyboards|www.logitech.com/en-us/products/keyboards.html|Computer keyboards and accessories.
+Logitech mice|www.logitech.com/en-us/products/mice.html|Wireless and wired computer mice.
+Sony headphones|electronics.sony.com/audio/headphones/c/all-headphones|Audio headphones and wireless earbuds.
+Nintendo Switch|www.nintendo.com/us/gaming-systems/switch/|Game console hardware.
+Steam Deck|www.steamdeck.com/|Handheld gaming PC and accessories.
+LEGO space|www.lego.com/en-us/categories/space|Space sets, rockets and model spacecraft.
+Books|bookshop.org/|Books and independent bookstores.
+Maps
+OpenStreetMap Wiki|wiki.openstreetmap.org/|Geography, navigation and mapping guides.
+NASA Worldview|worldview.earthdata.nasa.gov/|Space satellite maps, Earth imagery and weather layers.
+OpenRailwayMap|www.openrailwaymap.org/|Train routes and rail networks around the world.
+OpenSeaMap|www.openseamap.org/|Nautical maps of coasts and ports.
+OpenTopoMap|opentopomap.org/|Topographic terrain maps for hiking and outdoor travel.
+Books
+Project Gutenberg books|www.gutenberg.org/ebooks/|Free public domain books and ebooks.
+Open Library collections|openlibrary.org/collections|Fiction, literature and history book collections.
+Standard Ebooks|standardebooks.org/ebooks|Public domain literature in ebook formats.
+Rust by Example|doc.rust-lang.org/rust-by-example/|Learn Rust programming with runnable examples.
+The Python Language Reference|docs.python.org/3/reference/|Python programming language reference.
 Web
 Wikipedia|en.wikipedia.org/|A free encyclopedia of history, science, art and culture.
 Wikipedia • Polski|pl.wikipedia.org/|Wolna encyklopedia po polsku. Historia, nauka i kultura.
@@ -235,6 +298,20 @@ The Verge|www.theverge.com/|Technology and consumer electronics news.
 Electronic Frontier Foundation|www.eff.org/|Digital privacy and online rights news.
 Polska Agencja Prasowa|www.pap.pl/|Wiadomości z Polski i ze świata.
 `;
+  const verticals = [
+    "All",
+    "Photos",
+    "Videos",
+    "Shopping",
+    "News",
+    "Maps",
+    "Books",
+  ];
+  let vocabulary = [],
+    thumbnails,
+    imported = [],
+    packName = "",
+    importSeq = 0;
   let docs,
     postings,
     status = {},
@@ -247,7 +324,7 @@ Polska Agencja Prasowa|www.pap.pl/|Wiadomości z Polski i ze świata.
     programowanie: "programming",
     przegladarka: "browser",
     jezyk: "language",
-    zdjecia: "photos",
+
     wiadomosci: "news",
     muzyka: "music",
     ksiazki: "books",
@@ -261,10 +338,29 @@ Polska Agencja Prasowa|www.pap.pl/|Wiadomości z Polski i ze świata.
     gh: "github",
     fotografie: "photos",
     gra: "games",
+    video: "videos",
+    film: "videos",
+    filmy: "videos",
+    wideo: "videos",
+    tutorials: "videos",
+    zdjecie: "photos",
+    zdjecia: "photos",
+    obrazy: "photos",
+    images: "photos",
+    image: "photos",
+    photo: "photos",
+    pictures: "photos",
+    shop: "shopping",
+    buy: "shopping",
+    zakupy: "shopping",
+    sklep: "shopping",
+    ksiazka: "books",
+    map: "maps",
+    mapy: "maps",
     gry: "games",
     kosmos: "space",
   };
-  function build(pages = []) {
+  function build(pages = status.pages || []) {
     docs = [];
     postings = new Map();
     const seen = new Set();
@@ -312,8 +408,21 @@ Polska Agencja Prasowa|www.pap.pl/|Wiadomości z Polski i ze świata.
       const [title, path, text] = line.split("|");
       put("https://" + path, title, text, kind, false);
     }
-    for (const row of pages)
+    for (const row of [...pages, ...imported])
       if (Array.isArray(row)) put(row[0], row[1], row[2], row[3], true);
+    vocabulary = Array.from(postings.keys()).sort();
+  }
+  // Restrict prefix and typo lookups to the matching range in the sorted vocabulary.
+  function* startingWith(prefix) {
+    let lo = 0,
+      hi = vocabulary.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (vocabulary[mid] < prefix) lo = mid + 1;
+      else hi = mid;
+    }
+    for (; lo < vocabulary.length && vocabulary[lo].startsWith(prefix); lo++)
+      yield vocabulary[lo];
   }
   function near(a, b) {
     if (Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false;
@@ -387,11 +496,11 @@ Polska Agencja Prasowa|www.pap.pl/|Wiadomości z Polski i ze świata.
       merge(key, 1);
       if (aliases[key]) merge(aliases[key], 0.85);
       if (key.length >= 2)
-        for (const token of postings.keys())
+        for (const token of startingWith(key))
           if (token.length > key.length && token.startsWith(key))
             merge(token, 0.5);
       if (!result.size && key.length >= 4)
-        for (const token of postings.keys())
+        for (const token of startingWith(key[0]))
           if (near(token, key)) merge(token, 0.4);
       if (!candidates) candidates = result;
       else
@@ -420,6 +529,9 @@ Polska Agencja Prasowa|www.pap.pl/|Wiadomości z Polski i ze świata.
             : title.startsWith(plain) && plain.trim()
               ? 45
               : 0) +
+          (terms.length === 1 && terms[0].length >= 4 && near(terms[0], title)
+            ? 35
+            : 0) +
           (d.live ? 1 : 0),
       });
     }
@@ -472,7 +584,11 @@ Polska Agencja Prasowa|www.pap.pl/|Wiadomości z Polski i ze świata.
         delete tab.webTerm;
         tab.title = "";
       }
+    imported = [];
+    packName = "";
+    importSeq++;
     docs = postings = null;
+    vocabulary = [];
     status = {};
     updating = false;
   }
@@ -496,11 +612,19 @@ Polska Agencja Prasowa|www.pap.pl/|Wiadomości z Polski i ze świata.
   function fill() {
     const state = current.web,
       all = rank(current.webTerm);
-    const names = ["All", ...new Set(all.map((d) => d.kind))];
+    const names = [...new Set([...verticals, ...all.map((d) => d.kind)])];
     if (!names.includes(state.category)) state.category = "All";
     const matches = all.filter(
       (d) => state.category === "All" || d.kind === state.category,
     );
+    if (state.category === "Photos" && thumbnails) {
+      const preview = (d) =>
+        Number(
+          d.domain === "images.unsplash.com" &&
+            !!thumbnails[new URL(d.url).pathname.slice(7)],
+        );
+      matches.sort((a, b) => preview(b) - preview(a));
+    }
     const filters = $("#webFilters");
     filters.replaceChildren();
     for (const name of names) {
@@ -515,6 +639,11 @@ Polska Agencja Prasowa|www.pap.pl/|Wiadomości z Polski i ze świata.
       filters.append(button);
     }
     const area = $("#webBody");
+    area.dataset.kind = state.category;
+    $("#packStatus").textContent = packName
+      ? packName + " · " + imported.length + " entries"
+      : "Add a Lantern index file for this session.";
+    $("#removePack").hidden = !packName;
     area.replaceChildren();
     $("#webCount").textContent =
       matches.length +
@@ -552,11 +681,32 @@ Polska Agencja Prasowa|www.pap.pl/|Wiadomości z Polski i ze świata.
       button.children[0].textContent = d.domain + "  /  " + d.kind;
       button.children[1].textContent = d.title;
       button.children[2].textContent = d.text;
+      if (d.kind === "Photos" && d.domain === "images.unsplash.com") {
+        const id = new URL(d.url).pathname.slice(7);
+        if (!thumbnails && typeof LanternPacks !== "undefined")
+          LanternPacks.request("photos");
+        if (thumbnails?.[id]) {
+          const preview = document.createElement("img");
+          preview.alt = "";
+          preview.loading = "lazy";
+          preview.src = thumbnails[id];
+          button.prepend(preview);
+        }
+      }
       area.append(button);
     }
     if (!matches.length)
       area.innerHTML =
         '<div class="webEmpty"><h2>No matches in Lantern’s index</h2><p>Try a shorter phrase or remove a filter. The alpha covers a limited selection of sites and articles.</p></div>';
+    if (!matches.length && all.length) {
+      const reset = document.createElement("button");
+      reset.textContent = "Show all " + all.length + " matches";
+      reset.onclick = () => {
+        state.category = "All";
+        fill();
+      };
+      area.append(reset);
+    }
     const more = $("#moreWeb");
     more.hidden = matches.length <= state.limit;
     more.onclick = () => {
@@ -589,9 +739,21 @@ Polska Agencja Prasowa|www.pap.pl/|Wiadomości z Polski i ze świata.
       "Refresh index</button><details " +
       (privateMode || siteApp ? "hidden" : "") +
       '><summary>About updates</summary><p>Updates fetch the same public feeds for everyone. Publishers see the connection’s IP address. Opening a result visits the site.</p><p id="indexHosts"></p></details>' +
+      '<div class="packBox" ' +
+      (privateMode || siteApp ? "hidden" : "") +
+      '><h3>More websites</h3><p id="packStatus"></p><button id="addPack">Open index…</button><button id="removePack" hidden>Remove</button></div>' +
       '<h3>Search tips</h3><p><code>"exact phrase"</code> to match a phrase</p><p><code>site:nasa.gov</code> to limit results</p><p><code>-word</code> to exclude a term</p></section></div></section>';
     const input = $("#webInput");
     input.value = current.webTerm;
+    $("#addPack").onclick = () => pickPack();
+    $("#removePack").onclick = () => {
+      importSeq++;
+      imported = [];
+      packName = "";
+      build();
+      fill();
+    };
+
     input.onkeydown = (e) => {
       if (e.key === "Enter" && !e.isComposing) {
         e.preventDefault();
@@ -607,9 +769,76 @@ Polska Agencja Prasowa|www.pap.pl/|Wiadomości z Polski i ze świata.
     };
     fill();
   }
+  function photos(data) {
+    thumbnails = data;
+    if (current?.web && $("#webBody")) fill();
+  }
+  function pickPack() {
+    if (privateMode || siteApp || p.engine !== WEB_ENGINE) return;
+    const seq = ++importSeq;
+    const picker = document.createElement("input");
+    picker.type = "file";
+    picker.accept = ".json";
+    picker.onchange = async () => {
+      const f = picker.files?.[0];
+      if (!f) return;
+      try {
+        if (f.size > 8388608) throw Error();
+        const pack = JSON.parse(await f.text());
+        if (seq !== importSeq || p.engine !== WEB_ENGINE) return;
+        if (
+          pack.format !== "lantern-index-1" ||
+          !Array.isArray(pack.pages) ||
+          !pack.pages.length ||
+          pack.pages.length > 10000
+        )
+          throw Error();
+        const kinds = new Set([
+          ...verticals.slice(1),
+          "Web",
+          "Science",
+          "Culture",
+          "Code",
+        ]);
+        const clean = [];
+        for (const row of pack.pages) {
+          if (
+            !Array.isArray(row) ||
+            row.length !== 4 ||
+            !row.every(
+              (s) =>
+                typeof s === "string" &&
+                !/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/.test(s),
+            )
+          )
+            throw Error();
+          const [url, title, summary, kind] = row;
+          if (
+            url.length > 2048 ||
+            !safeUrl(url).startsWith("https://") ||
+            !title.trim() ||
+            title.length > 160 ||
+            summary.length > 240 ||
+            !kinds.has(kind)
+          )
+            throw Error();
+          clean.push([safeUrl(url), title, summary, kind]);
+        }
+        imported = clean;
+        packName = f.name;
+        build();
+        if (current?.web && $("#webBody")) fill();
+      } catch {
+        notice(
+          "Choose a Lantern index JSON with up to 10,000 pages and 8 MiB.",
+        );
+      }
+    };
+    picker.click();
+  }
   function tick() {
     if (p.engine === WEB_ENGINE && p.indexRefresh && Date.now() >= nextCheck)
       configure();
   }
-  return { open, render, receive, configure, suggest, rank, tick };
+  return { open, render, receive, configure, suggest, rank, tick, photos };
 })();

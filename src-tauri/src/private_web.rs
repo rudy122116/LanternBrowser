@@ -40,6 +40,80 @@ const SOURCES: &[(&str, &str, &str)] = &[
         "esa.int",
         "Science",
     ),
+    (
+        "https://www.nasa.gov/feeds/iotd-feed/",
+        "nasa.gov",
+        "Photos",
+    ),
+    (
+        "https://www.esa.int/rssfeed/ESA_Multimedia/Images",
+        "esa.int",
+        "Photos",
+    ),
+    (
+        "https://www.esa.int/rssfeed/ESA_Multimedia/Videos",
+        "esa.int",
+        "Videos",
+    ),
+    (
+        "https://www.adafruit.com/new_products/rss",
+        "adafruit.com",
+        "Shopping",
+    ),
+    (
+        "https://www.sparkfun.com/feeds/products",
+        "sparkfun.com",
+        "Shopping",
+    ),
+    (
+        "https://feeds.bbci.co.uk/news/technology/rss.xml",
+        "bbc.com",
+        "News",
+    ),
+    (
+        "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+        "bbc.com",
+        "News",
+    ),
+    (
+        "https://www.theguardian.com/world/rss",
+        "theguardian.com",
+        "News",
+    ),
+    (
+        "https://www.theguardian.com/inpictures/rss",
+        "theguardian.com",
+        "Photos",
+    ),
+    (
+        "https://www.theguardian.com/video/rss",
+        "theguardian.com",
+        "Videos",
+    ),
+    (
+        "https://www.raspberrypi.com/news/feed/",
+        "raspberrypi.com",
+        "Code",
+    ),
+    ("https://www.wired.com/feed/rss", "wired.com", "News"),
+    ("https://www.npr.org/rss/rss.php?id=1001", "npr.org", "News"),
+    ("https://www.nature.com/nature.rss", "nature.com", "Science"),
+    ("https://science.nasa.gov/feed/", "nasa.gov", "Science"),
+    (
+        "https://www.youtube.com/feeds/videos.xml?channel_id=UCLA_DiR1FfKNvjuUpBHmylQ",
+        "youtube.com",
+        "Videos",
+    ),
+    (
+        "https://www.youtube.com/feeds/videos.xml?channel_id=UCsooa4yRKGN_zEE8iknghZA",
+        "youtube.com",
+        "Videos",
+    ),
+    (
+        "https://www.youtube.com/feeds/videos.xml?channel_id=UCzF4x8RzGJMCUOkonujGAwQ",
+        "youtube.com",
+        "Videos",
+    ),
 ];
 pub fn publishers(allowed: impl Fn(&str) -> bool) -> Vec<usize> {
     SOURCES
@@ -315,6 +389,8 @@ fn parse(body: &str, domain: &str) -> Option<V> {
             continue;
         };
         let text = value(item, if atom { "summary" } else { "description" })
+            .or_else(|| value(item, "media:description"))
+            .or_else(|| value(item, "content"))
             .map(|s| plain(&decode(s), 240))
             .unwrap_or_default();
         pages.push(json!([url, title, text]));
@@ -343,6 +419,16 @@ mod tests {
         assert!(parse(&format!("<!DOCTYPE rss>{sample}"), "nasa.gov").is_none());
     }
     #[test]
+    fn video_feed_keeps_only_the_publisher_video() {
+        let xml = r#"<entry><title>Launch</title><link rel="alternate" href="https://www.youtube.com/watch?v=abc&amp;utm_source=test"/><media:description>Space</media:description></entry>"#;
+        assert_eq!(
+            parse(xml, "youtube.com").unwrap()[0],
+            json!(["https://www.youtube.com/watch?v=abc", "Launch", "Space"])
+        );
+        assert!(parse(xml, "esa.int").is_none());
+        assert_eq!(publishers(|_| true).len(), 28);
+    }
+    #[test]
     fn atom_and_host_boundary() {
         let item = r#"<entry><title>Rust</title><link rel="self" href="https://rust-lang.org/x"/><link href="https://blog.rust-lang.org/y"/><summary>Hello</summary></entry>"#;
         assert_eq!(
@@ -359,8 +445,7 @@ mod tests {
             assert!(destination(s, "nasa.gov").is_none())
         }
         assert!(publishers(|_| false).is_empty());
-        assert!(SOURCES
-            .iter()
-            .all(|(s, _, _)| s.starts_with("https://") && !s.contains('?')));
+        assert!(SOURCES.iter().all(|(s, _, _)| s.starts_with("https://")
+            && (!s.contains('?') || s.contains("?channel_id=") || s.ends_with("?id=1001"))));
     }
 }

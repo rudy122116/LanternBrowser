@@ -16,6 +16,7 @@ const LanternPacks = (window.LanternPacks = (() => {
   function receive(name, data) {
     if (!pending.delete(name)) return;
     loaded.add(name);
+    if (name === "photos") return privateWeb.photos(data);
     if (name === "catalog") {
       Object.assign(brands, data);
       if ($("#markFilter")) refreshMark();

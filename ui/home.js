@@ -1,13 +1,5 @@
 "use strict";
 // Shared by the settings gallery and the start page. No page script is loaded here.
-const layouts = {
-  Lantern: "Classic dashboard",
-  Sprint: "GX-inspired speed dial",
-  Vista: "Wide favorites",
-  Orbit: "Chrome-inspired search",
-  Studio: "Work desk",
-  Still: "Minimal clock",
-};
 const staticArt = {
   Haven: 'url("data:image/jpeg;base64,__HAVEN__")',
   Eclipse:
@@ -104,8 +96,7 @@ let havenData = "",
   monthDelta = 0,
   mathText = "",
   unitText = "1",
-  unitMode = "km → mi",
-  expanded = false;
+  unitMode = "km → mi";
 let ruleInfo = {},
   sourceStatus = "Starting filters",
   ruleResult = "",
@@ -126,7 +117,17 @@ let hasLocal = false,
 function paintWall() {
   const root = document.documentElement,
     key = effectiveWall();
-  root.dataset.home = p.homeStyle;
+  root.dataset.homeAlign = p.homeAlign;
+  root.classList.toggle("quietHome", !p.homeLabels);
+  for (const [k, v] of Object.entries({
+    sectionGap: p.sectionGap + "px",
+    homeTitleSize: p.homeTitleSize + "px",
+    homeClockSize: p.homeClockSize + "px",
+    homeSearchHeight: p.homeSearchHeight + "px",
+    homeSearchWidth: p.homeSearchWidth + "%",
+    widgetColumns: p.widgetColumns,
+  }))
+    root.style.setProperty("--" + k, v);
   root.dataset.art = key;
   let img = "";
   if (key === "Haven") {
@@ -158,29 +159,107 @@ function paintWall() {
   }
   document.body.classList.toggle("scenic", !!img);
 }
-function layoutPicker() {
+const homeSections = {
+  H: ["hero", "Heading & clock", "homeHeading"],
+  S: ["search", "Search field", "homeSearch"],
+  F: ["favorites", "Favorites", "favorites"],
+  B: ["shelf", "Saved tab sets", "showSets"],
+  W: ["cards", "Widgets", "homeWidgets"],
+  T: ["freq", "Frequently Visited", "frequent"],
+};
+function sectionEditor() {
   return (
-    '<div class="layoutPicker">' +
-    Object.entries(layouts)
-      .map(
-        ([name, label]) =>
-          '<button data-design="' +
+    '<div class="sectionEditor">' +
+    [...p.homeOrder]
+      .map((id, i) => {
+        const [, label, key] = homeSections[id],
+          name = esc(tr(label));
+        return (
+          '<div draggable="true" data-block="' +
+          id +
+          '"><input type="checkbox" data-pref="' +
+          key +
+          '" aria-label="' +
           name +
-          '" aria-pressed="' +
-          (p.homeStyle === name) +
-          '"><i class="plan plan' +
+          '" ' +
+          (p[key] ? "checked" : "") +
+          "><span>" +
           name +
-          '"><b></b><b></b><b></b><b></b><b></b></i><strong>' +
+          '</span><button data-shift="-1" aria-label="Move ' +
           name +
-          "</strong><small>" +
-          label +
-          "</small></button>",
-      )
+          ' up" ' +
+          (i === 0 ? "disabled" : "") +
+          ">" +
+          icon("back") +
+          '</button><button data-shift="1" aria-label="Move ' +
+          name +
+          ' down" ' +
+          (i === 5 ? "disabled" : "") +
+          ">" +
+          icon("forward") +
+          "</button></div>"
+        );
+      })
       .join("") +
     "</div>"
   );
 }
-
+function moveBlock(row, to) {
+  const order = [...p.homeOrder],
+    id = row.dataset.block,
+    from = order.indexOf(id);
+  if (from < 0 || !order[to] || from === to) return;
+  order.splice(from, 1);
+  order.splice(to, 0, id);
+  p.homeOrder = order.join("");
+  save();
+  panes.clear();
+  const box = row.parentElement;
+  box.innerHTML = sectionEditor().replace(
+    /^<div class="sectionEditor">|<\/div>$/g,
+    "",
+  );
+  if (!current.url) start();
+}
+let draggedSection;
+document.addEventListener("dragstart", (e) => {
+  draggedSection = e.target.closest("[data-block]");
+  if (draggedSection) {
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", draggedSection.dataset.block);
+  }
+});
+document.addEventListener("dragover", (e) => {
+  const target = e.target.closest("[data-block]");
+  if (
+    draggedSection &&
+    target &&
+    target.parentElement === draggedSection.parentElement
+  ) {
+    e.preventDefault();
+    target.parentElement
+      .querySelector(".dropHere")
+      ?.classList.remove("dropHere");
+    target.classList.add("dropHere");
+  }
+});
+document.addEventListener("drop", (e) => {
+  const target = e.target.closest("[data-block]");
+  if (
+    draggedSection &&
+    target &&
+    target.parentElement === draggedSection.parentElement
+  ) {
+    e.preventDefault();
+    moveBlock(draggedSection, p.homeOrder.indexOf(target.dataset.block));
+  }
+});
+document.addEventListener("dragend", () => {
+  draggedSection = null;
+  document
+    .querySelector(".sectionEditor .dropHere")
+    ?.classList.remove("dropHere");
+});
 // Only layout preferences may be stored in Home setups. Website data,
 // security policy, filter sources, shortcuts and widget contents are shared.
 function setupKeys() {
@@ -203,7 +282,7 @@ function setupKeys() {
       "clockFormat",
       "homeSearch",
       "greeting",
-      "layout",
+
       "favorites",
       "frequent",
       "hideEmpty",
@@ -217,7 +296,7 @@ function setupKeys() {
 }
 function setupEditor() {
   return (
-    '<section class="setupEditor"><h3>Saved Home setups</h3><p>Keep up to eight layouts with their wallpapers and widgets. Your notes, tasks and tabs stay shared. Switch with ' +
+    '<section class="setupEditor"><h3>Saved Home setups</h3><p>Save up to eight personal combinations of sections, wallpapers and widgets. Your notes, tasks and tabs stay shared. Switch with ' +
     (platform === "macos" ? "⌘ K" : "Ctrl + K") +
     " or choose a setup below.</p>" +
     db.setups
@@ -230,8 +309,6 @@ function setupEditor() {
           '<span class="clip">' +
           esc(name) +
           "</span><small>" +
-          esc(values.homeStyle) +
-          " · " +
           esc(values.wall) +
           '</small></button><button data-remove-setup="' +
           i +
@@ -259,7 +336,7 @@ function useSetup(i) {
     );
     const next = validPrefs({ ...p, ...values });
     p = db.prefs = next;
-    expanded = false;
+
     theme();
     save();
     if (current.url) selectTab(add());
@@ -270,18 +347,6 @@ function useSetup(i) {
   }
 }
 
-function setDesign(name) {
-  if (!Object.hasOwn(layouts, name)) return;
-  p.homeStyle = name;
-  expanded = false;
-  save();
-  theme();
-  if (popup) dismiss();
-  else {
-    if (!current.url) start();
-    if (!$("#settings").hidden) rows();
-  }
-}
 function presetPicker() {
   return (
     '<div class="presets">' +
@@ -746,53 +811,22 @@ function extras(card, parts) {
   for (const [k, [prop, label, mark]] of Object.entries(extraCards))
     if (p[prop]) parts[k] = card(mark, label, builders[k]());
 }
-function homeBody({ hero, search, shelf, favorites, cards, freq }) {
-  const fav = '<div class="favoriteSection">' + favorites + "</div>";
-  const secondary = shelf;
-  const main = p.layout === "Widgets first" ? cards + fav : fav + cards;
-  if (p.homeStyle === "Sprint") {
-    return (
-      '<div class="sprintTop">' + hero + search + "</div>" + main + shelf + freq
-    );
-  }
-  if (p.homeStyle === "Vista")
-    return hero + fav + freq + cards + search + secondary;
-  if (p.homeStyle === "Orbit")
-    return (
-      '<div class="searchCenter">' +
-      hero +
-      search +
-      fav +
-      "</div>" +
-      secondary +
-      cards +
-      freq
-    );
-  if (p.homeStyle === "Studio")
-    return (
-      '<div class="workTop">' +
-      hero +
-      search +
-      '</div><div class="workGrid"><div class="workSide">' +
-      fav +
-      secondary +
-      freq +
-      "</div><div>" +
-      cards +
-      "</div></div>"
-    );
-  if (p.homeStyle === "Still")
-    return (
-      '<div class="stillHero">' +
-      hero +
-      search +
-      '<button data-act="expandHome">' +
-      (expanded ? "Hide dashboard" : "Show dashboard") +
-      icon(expanded ? "close" : "new") +
-      "</button></div>" +
-      (expanded ? main + secondary + freq : "")
-    );
-  return hero + search + secondary + main + freq;
+function homeBody(parts) {
+  return [...p.homeOrder]
+    .map((id) => {
+      const [key, , flag] = homeSections[id];
+      if (!p[flag] || !parts[key]) return "";
+      return (
+        '<div class="homeBlock ' +
+        (id === "F" ? "favoriteSection" : "") +
+        '" data-section="' +
+        id +
+        '">' +
+        parts[key] +
+        "</div>"
+      );
+    })
+    .join("");
 }
 function updateWidgets(newDay) {
   if ($("#zones")) $("#zones").innerHTML = zoneTimes();
@@ -963,8 +997,18 @@ function homeClick(hit) {
     db.setups.splice(Number(t.dataset.removeSetup), 1);
     save();
     rows();
-  } else if ((t = hit("[data-design]"))) setDesign(t.dataset.design);
-  else if ((t = hit("[data-bundle]"))) setBundle(t.dataset.bundle);
+  } else if ((t = hit("[data-shift]"))) {
+    const row = t.closest("[data-block]"),
+      dir = Number(t.dataset.shift),
+      parent = row.parentElement,
+      id = row.dataset.block;
+    moveBlock(row, p.homeOrder.indexOf(id) + dir);
+    const buttons = parent.querySelector('[data-block="' + id + '"]');
+    (
+      buttons.querySelector('[data-shift="' + dir + '"]:enabled') ||
+      buttons.querySelector("button:enabled")
+    )?.focus();
+  } else if ((t = hit("[data-bundle]"))) setBundle(t.dataset.bundle);
   else if ((t = hit("[data-delete-task]"))) {
     db.tasks.splice(+t.dataset.deleteTask, 1);
     renderTasks();

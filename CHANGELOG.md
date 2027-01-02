@@ -1,5 +1,13 @@
 # Lantern release notes
 
+## 4.3.0 · Start Page editor and broader search
+
+- Retire the six preset home designs. Arrange and toggle individual sections, size the heading, clock and search field, and set page spacing and widget columns.
+- Simplify all browser sliders and commit the value even when an input preview ran in the previous frame.
+- Add Shopping, Photos, Videos, News, Books and Maps filters. Expand publisher feeds, load photo previews on demand and improve prefix and typo matching.
+- Add session-only index imports and an optional public site index builder. Coverage is limited and feed availability can vary.
+- [Downloads and checksums](downloads/4.3.0)
+
 ## 4.2.0 · Independent Private Web and simpler themes
 
 - Replace the Private Web provider with a Lantern-built index. Keep queries on the device and update entries from a limited set of publisher feeds. Migrate Local to Private Web with automatic refresh off.

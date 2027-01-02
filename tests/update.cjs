@@ -106,16 +106,10 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
     await page.fill("#url", "");
     await page.evaluate(() => field.blur());
     const bookmark = "#right [data-act=bookmark]";
-    for (const mode of [
-      "Lantern",
-      "Studio",
-      "Sprint",
-      "Vista",
-      "Still",
-      "Orbit",
-    ]) {
+    for (const mode of ["Left", "Right", "Center", "Split"]) {
       await page.evaluate((m) => {
-        setDesign(m);
+        p.homeAlign = m;
+        theme();
         draw();
       }, mode);
       assert.equal(

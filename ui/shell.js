@@ -375,12 +375,7 @@ function commands(split = false) {
       if (t !== current && t.url)
         item(t.title || t.url, host(t.url), () => splitWith(t));
   } else {
-    for (const [name, label] of Object.entries(layouts))
-      item(name + " · " + label, "Home layout", () => {
-        setDesign(name);
-        if (current.url) selectTab(add());
-        else start();
-      });
+    item("Arrange Start Page", "Home", () => settings(15));
     db.setups.forEach((value, i) =>
       item(value.name, "Home setup", () => useSetup(i)),
     );
@@ -1013,7 +1008,7 @@ function draw(reuseHeight = false) {
 }
 let recentlyClosed = [],
   engineVersion = "",
-  version = "4.2.0",
+  version = "4.3.0",
   noteTimer;
 const logoHTML =
   '<svg class="brand" role="img" aria-label="Lantern" viewBox="0 0 128 128" style="stroke:none"><rect width="128" height="128" rx="31" fill="#15161b"/><g fill="#ffae45"><path d="M47 41V31a17 17 0 0 1 34 0v10h-5V31a12 12 0 0 0-24 0v10zM46 38h3v-6h30v6h3l11 9q2 4-3 4H37q-5 0-3-4zM41 54h6l-8 28 6 13h-6l-6-13zm46 0h-6l8 28-6 13h6l6-13zM39 97h50q3 0 4 3l3 6q1 4-4 4H36q-5 0-4-4l3-6q1-3 4-3z"/><path fill-rule="evenodd" d="M51 54h26l7 27-6 12H50l-6-12zm13 6-3 10-11 3 11 3 3 11 3-11 11-3-11-3z"/></g></svg>';
@@ -1153,7 +1148,7 @@ function start() {
     tail +
     "</div>";
   const counts = new Map();
-  if (p.frequent && (p.homeStyle !== "Still" || expanded))
+  if (p.frequent)
     for (const x of db.history) {
       const h = historyHost(x);
       if (!counts.has(h))
@@ -1189,19 +1184,12 @@ function start() {
       "</button></label>"
     : "";
   const favorites = p.favorites
-    ? p.homeStyle === "Orbit"
-      ? tiles(
-          db.bookmarks,
-          '<button class="tile addSite" data-act="addFavorite" title="Add shortcut"><span class="logo">' +
-            icon("new") +
-            '</span><span class="clip">Add site</span></button>',
-        )
-      : '<div class="spread"><h2>' +
-        tr("Favorites") +
-        "</h2>" +
-        action("addFavorite", "Add", "new") +
-        "</div>" +
-        tiles(db.bookmarks)
+    ? '<div class="spread"><h2>' +
+      tr("Favorites") +
+      "</h2>" +
+      action("addFavorite", "Add", "new") +
+      "</div>" +
+      tiles(db.bookmarks)
     : "";
   const card = (i, title, body, a = "") =>
     '<section class="widget"><div class="widgethead">' +
@@ -1295,7 +1283,7 @@ function start() {
     Timer: timer,
     Activity: performance,
   };
-  if (p.homeStyle !== "Still" || expanded) extras(card, parts);
+  if (p.homeWidgets) extras(card, parts);
   const widgets = cardSequence()
     .map((k) =>
       parts[k]
@@ -3131,11 +3119,9 @@ function pop(k, point) {
         : ""),
     gallery: () =>
       "<h3>Customize Start Page</h3>" +
-      layoutPicker() +
+      sectionEditor() +
+      action("studio", "Spacing & appearance", "gallery") +
       action("widgets", "Arrange widgets", "layout") +
-      action("studio", "Layout & wallpaper rotation", "gallery") +
-      toggle("favorites", "Favorites") +
-      toggle("frequent", "Frequently Visited") +
       toggle("report", "Privacy Report") +
       toggle("clock", "Clock") +
       toggle("reading", "Reading List") +
@@ -3482,7 +3468,7 @@ const categories = [
   ["Reading", "type", "#957"],
   ["Themes", "gallery", "#845da3"],
   ["Typography", "type", "#ab7852"],
-  ["Home Layout", "layout", "#519185"],
+  ["Home editor", "layout", "#519185"],
   ["Security", "lock", "#527aba"],
   ["Site Permissions", "shield", "#6954ab"],
   ["Widgets", "layout", "#567ec4"],
@@ -3895,12 +3881,25 @@ const groups = [
     ["highContrast", "Stronger secondary text"],
   ],
   [
-    ["homeStyle", "Home layout", Object.keys(layouts)],
-    ["plans", "Layout previews", "plans"],
-    ["layout", "Section order", ["Favorites first", "Widgets first"]],
-    ["homeWidth", "Home width", [720, 1160]],
-    ["topGap", "Top spacing (% of height)", [3, 19]],
-    ["columns", "Favorites per row", [4, 10]],
+    ["homeOrder", "Arrange sections", "sections"],
+    ["homeHeading", "Heading & clock", "inEditor"],
+    ["homeWidgets", "Show widgets", "inEditor"],
+    ["homeLabels", "Section titles"],
+    ["homeAlign", "Heading position", ["Split", "Left", "Center", "Right"]],
+    ["homeTitleSize", "Heading size", [16, 56]],
+    ["homeClockSize", "Clock size", [14, 72]],
+    ["homeSearchWidth", "Search width (%)", [40, 100]],
+    ["homeSearchHeight", "Search height", [40, 76]],
+    ["sectionGap", "Section spacing", [4, 88]],
+    [
+      "widgetColumns",
+      "Widget columns",
+      [1, 4],
+      "Manual widget positions use the three-column grid.",
+    ],
+    ["homeWidth", "Home width", [480, 1800]],
+    ["topGap", "Top spacing (% of height)", [0, 50]],
+    ["columns", "Favorites per row", [3, 14]],
     ["snapshots", "Saved Home setups", "snapshots"],
   ],
   [
@@ -4070,7 +4069,7 @@ function row([k, label, type, desc]) {
       "</div>"
     );
   if (type === "selective") return dataTools();
-  if (type === "plans") return layoutPicker();
+  if (type === "sections") return sectionEditor();
   if (type === "snapshots") return setupEditor();
   if (type === "widgetOrder") return widgetEditor();
   if (type === "bundles")
@@ -4114,7 +4113,9 @@ function row([k, label, type, desc]) {
     control =
       "<output>" +
       value +
-      '</output><input type="range" min="' +
+      '</output><input type="range" style="--filled:' +
+      ((value - type[0]) * 100) / (type[1] - type[0]) +
+      '%" min="' +
       type[0] +
       '" max="' +
       type[1] +
@@ -4452,9 +4453,6 @@ function act(a) {
         a === "thisMonth" ? 0 : monthDelta + (a === "prevMonth" ? -1 : 1);
       $("#month").innerHTML = monthly();
       return;
-    case "expandHome":
-      expanded = !expanded;
-      return start();
     case "clearDone":
       db.tasks = db.tasks.filter((t) => !t.done);
       return renderTasks();
@@ -4689,6 +4687,15 @@ function setDomain(k, flag) {
 }
 function validPrefs(raw) {
   raw = { ...raw };
+  if (raw.homeOrder === undefined && raw.layout === "Widgets first")
+    raw.homeOrder = "HSWFBT";
+  if (
+    raw.homeOrder !== undefined &&
+    (typeof raw.homeOrder !== "string" ||
+      raw.homeOrder.length !== 6 ||
+      [...raw.homeOrder].sort().join("") !== "BFHSTW")
+  )
+    throw Error("homeOrder");
   for (const k of ["theme", "dayTheme", "nightTheme"])
     if (raw[k] === "Safari") raw[k] = "Graphite";
   if (raw.engine === "Lantern Local (Alpha)") {
@@ -4831,8 +4838,19 @@ function change(e) {
       t.value = p[k];
       return;
     }
-    if (t.type === "range") t.previousElementSibling.value = value;
+    if (t.type === "range") {
+      t.previousElementSibling.value = value;
+      t.style.setProperty(
+        "--filled",
+        ((value - t.min) * 100) / (t.max - t.min) + "%",
+      );
+    }
   } else return;
+  if (k && Object.values(homeSections).some(([, , key]) => key === k)) {
+    document
+      .querySelectorAll('input[type="checkbox"][data-pref="' + k + '"]')
+      .forEach((el) => (el.checked = !!p[k]));
+  }
   if (k === "uiLanguage") {
     localizeChrome();
     tabSignature = "";
@@ -4841,9 +4859,7 @@ function change(e) {
   }
   if (k === "disableJs") releasePrime();
   if (k === "warmLimit" || k === "deferBackground") prepareBackground();
-  if (k === "homeStyle") {
-    expanded = false;
-  }
+
   if (k === "shieldDetails" && !p.shieldDetails) resetReport();
   if (k === "historyLimit" && e.type === "change")
     db.history = db.history.slice(0, p.historyLimit);
@@ -4878,10 +4894,6 @@ function change(e) {
   if (["fullAddress", "showOrigin", "highlightHttp", "showIDN"].includes(k))
     updateBar();
 
-  if (k === "homeStyle") {
-    expanded = false;
-    rows();
-  }
   if (k && cardKeys.some((x) => (originalCards[x] || extraCards[x]?.[0]) === k))
     document
       .querySelectorAll('[data-pref="' + k + '"]')
@@ -4926,8 +4938,7 @@ const moveSlider = frameBatch((e) => {
   }
 });
 document.addEventListener("change", (e) => {
-  if (e.target.type === "range" && e.target.dataset.applied === e.target.value)
-    return;
+  // A preview never persists settings. Always commit the final change.
   change(e);
   if (e.target.type === "range") e.target.dataset.applied = e.target.value;
 });
