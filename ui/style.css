@@ -4447,7 +4447,7 @@ body.windows #bar {
   display: flex;
   align-items: stretch;
 }
-.windows #bar #caption button {
+.windows #titleStrip #caption button {
   width: 46px;
   height: 100%;
   padding: 0;
@@ -4460,17 +4460,17 @@ body.windows #bar {
   color: var(--ink);
   transform: none;
 }
-.windows #bar #caption button:hover {
+.windows #titleStrip #caption button:hover {
   background: var(--wash);
 }
-.windows #bar #caption button:active {
+.windows #titleStrip #caption button:active {
   background: #80808045;
 }
-.windows #bar #caption [data-act="quit"]:hover {
+.windows #titleStrip #caption [data-act="quit"]:hover {
   background: #c42b1c;
   color: white;
 }
-.windows #bar #caption button svg {
+.windows #titleStrip #caption button svg {
   width: 12px;
   height: 12px;
   fill: none;
@@ -4478,7 +4478,7 @@ body.windows #bar {
   stroke-width: 1;
   filter: none;
 }
-.windows #bar #caption button:focus-visible {
+.windows #titleStrip #caption button:focus-visible {
   outline-offset: -3px;
 }
 @media (max-width: 1020px) {
@@ -4486,7 +4486,7 @@ body.windows #bar {
     margin-right: 120px;
     gap: 0;
   }
-  .windows #bar #caption button {
+  .windows #titleStrip #caption button {
     width: 40px;
   }
   .windows #bar #right button {
@@ -5002,4 +5002,502 @@ body.siteApp #bar #left .siteCaption {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* A narrow document title, one wide navigation field and an independent tab shelf.
+   Native windows still use the measured height of the whole header. */
+:root {
+  --chromeEdge: color-mix(in srgb, var(--ink) 13%, transparent);
+  --fieldSurface: color-mix(in srgb, rgb(var(--sheet)) 42%, white);
+  --chrome: color-mix(in srgb, var(--base) 82%, var(--ink));
+  --focusInk: color-mix(in srgb, var(--accent) 45%, #102139);
+  --curve: clamp(4px, calc(var(--round) * 0.5), 12px);
+}
+:root.dark {
+  --fieldSurface: color-mix(in srgb, var(--base) 82%, black);
+  --chrome: color-mix(in srgb, var(--base) 53%, rgb(var(--sheet)));
+  --focusInk: color-mix(in srgb, var(--accent) 74%, white);
+}
+:root:not(.highContrast) {
+  --ink: #212732;
+  --sub: #515d6b;
+  --line: rgba(21, 32, 53, 0.115);
+}
+:root.dark:not(.highContrast) {
+  --ink: #f2f4f8;
+  --sub: #adb6c5;
+  --line: rgba(210, 222, 239, 0.125);
+}
+:root:not(.highContrast) header {
+  box-shadow: 0 1px 3px #0000000a;
+  border-color: var(--chromeEdge);
+}
+#titleStrip {
+  height: 32px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-inline: 12px;
+  background: color-mix(in srgb, var(--chrome) 63%, transparent);
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  cursor: default;
+}
+body.mac #titleStrip {
+  height: 44px;
+  padding-left: 86px;
+}
+body.mac #navGroup #lights {
+  display: none;
+}
+#brandMark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 22vw;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+#brandMark .brand {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  filter: none;
+  border-radius: 5px;
+}
+#pageName,
+#brandMark span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#pageName {
+  position: absolute;
+  inset-inline: 29%;
+  font-weight: 500;
+  text-align: center;
+  letter-spacing: 0.005em;
+}
+:root body header #bar {
+  --wing: 184px;
+  height: 44px;
+  padding: 0 10px;
+  gap: 9px;
+  grid-template-columns: var(--wing) minmax(0, 1fr) var(--wing) !important;
+}
+:root body header #bar:has(#compact:not(:empty)) {
+  --wing: clamp(231px, 29vw, 430px);
+}
+:root body header #bar #right {
+  margin: 0;
+  justify-self: end;
+}
+:root body header #bar #address {
+  max-width: none;
+  width: 100%;
+  height: 33px;
+  justify-self: center;
+}
+:root[data-density="Compact"] body header #bar {
+  height: 39px;
+}
+:root[data-density="Compact"] body header #bar #address {
+  height: 30px;
+}
+:root:not(.liquid):not([data-active-theme="Safari"]) body header #bar #address {
+  border-radius: var(--curve);
+}
+:root:not(.liquid):not(.highContrast):not([data-active-theme="Safari"])
+  #bar
+  #address:not(:focus-within):not(.idnWarn):not(.httpWarn) {
+  background: var(--fieldSurface);
+  border: 1px solid var(--chromeEdge);
+  box-shadow: inset 0 1px 2px #00000006;
+}
+:root:not(.highContrast) #bar #address:focus-within {
+  border-color: var(--focusInk);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+:root:not(.liquid) #bar :is(#left, #right) button {
+  border-radius: var(--curve);
+  height: 31px;
+  width: 32px;
+}
+:root:not(.liquid) #bar #left .siteCaption {
+  width: auto;
+}
+:root #bar :is(#left, #right) {
+  gap: 2px;
+}
+:root #bar button[data-tool] {
+  transition:
+    background-color var(--ease),
+    color var(--ease),
+    transform var(--ease);
+}
+:root #bar button[data-tool]:not([aria-disabled="true"]):hover {
+  background-color: var(--line);
+}
+:root #bar #url {
+  font-size: calc(var(--uiSize) - 1px);
+}
+:root:not(.highContrast) #tabs {
+  background: color-mix(in srgb, var(--chrome) 34%, transparent);
+}
+:root #tabs {
+  padding-inline: 8px;
+  gap: 4px;
+}
+:root :is(#tabs, #compact, #stack) .tab {
+  border-radius: var(--curve);
+}
+:root:not(.highContrast)
+  :is(#tabs, #compact, #stack)
+  .tab:not(.current):not(:hover) {
+  color: var(--sub);
+}
+:root:not(.highContrast):not(.liquid)
+  :is(#tabs, #compact, #stack)
+  .tab.current {
+  background: color-mix(in srgb, var(--fieldSurface) 92%, var(--accent));
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1px var(--chromeEdge),
+    0 1px 2px #0001;
+}
+:root:not(.highContrast) :is(#tabs, #compact, #stack) .tab.current:after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  bottom: 0;
+  left: 16%;
+  right: 16%;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+@media (max-width: 1050px) {
+  :root body header #bar {
+    --wing: 160px;
+    padding-inline: 7px;
+    gap: 6px;
+  }
+  :root body header #bar :is(#left, #right) button:not(.siteCaption) {
+    width: 28px;
+  }
+}
+@media (max-width: 870px) {
+  :root body header #bar {
+    --wing: 141px;
+  }
+  :root body header #bar :is(#left, #right) button:not(.siteCaption) {
+    width: 25px;
+    padding: 2px;
+  }
+}
+:root:not(.incognito):not(
+    [data-active-theme="Safari"]
+  )[data-art="Mist"][data-sky-style="Halo"]
+  body:not(.scenic)
+  #sky {
+  background:
+    radial-gradient(
+      ellipse at 75% -20%,
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      transparent 64%
+    ),
+    linear-gradient(160deg, rgb(var(--sheet)), var(--base) 70%);
+}
+#start .hero h1 {
+  letter-spacing: -0.038em;
+  line-height: 1.13;
+}
+#start .hero .clock strong {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+}
+:root:not(.highContrast):not(.liquid) #start .homesearch {
+  border: 1px solid var(--chromeEdge);
+  box-shadow:
+    0 3px 8px #00000008,
+    0 12px 30px #00000006;
+}
+:root:not(.highContrast):not(.liquid) #start .homesearch:focus-within {
+  border-color: var(--focusInk);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+:root #start .homesearch button {
+  background: var(--line);
+  border-radius: var(--curve);
+  color: var(--ink);
+}
+:root #start .homesearch button:hover {
+  background: var(--ink);
+  color: var(--base);
+}
+#start :is(.card, .widget) h3 {
+  letter-spacing: -0.02em;
+}
+:root:not(.highContrast):not(.liquid) :is(#suggest, #pop, #settings) {
+  border: 1px solid var(--chromeEdge);
+  box-shadow:
+    0 18px 56px #0002,
+    0 3px 10px #0001;
+}
+:root:not(.highContrast) :is(#suggest, #pop, aside) button:hover,
+:root:not(.highContrast) #suggest button[aria-selected="true"] {
+  background-color: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--ink);
+}
+#settings #rail {
+  border-right: 1px solid var(--line);
+}
+#rail #cats button {
+  border-radius: var(--curve);
+}
+:root:not(.highContrast) #rail #cats button.selected {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 33%, transparent);
+}
+#settings #paneHead h2,
+#rail h2 {
+  letter-spacing: -0.035em;
+}
+:root:not(.highContrast) #pane .group {
+  border: 1px solid var(--chromeEdge);
+  box-shadow: 0 1px 3px #00000005;
+}
+#rows .row select,
+#rail input,
+#railFind {
+  border-radius: var(--curve);
+}
+#rows .row small {
+  line-height: 1.45;
+}
+.swatches button {
+  border-radius: var(--curve);
+}
+.swatches button i {
+  background:
+    linear-gradient(to bottom, var(--panel) 30%, transparent 30%),
+    radial-gradient(
+      ellipse at 80% 130%,
+      color-mix(in srgb, var(--spot) 30%, transparent),
+      transparent 80%
+    ),
+    var(--base);
+}
+.swatches button i:before {
+  left: 15%;
+  width: 70%;
+  height: 6px;
+  top: 6px;
+  border-radius: 2px;
+  background: var(--base);
+  box-shadow: none;
+}
+.swatches button i:after {
+  width: 27%;
+  top: 32px;
+  height: 5px;
+  left: 16%;
+  box-shadow:
+    0 10px #8d929c80,
+    22px 10px #8d929c80,
+    36px 10px #8d929c80;
+}
+:root body main #start.localPage {
+  display: block;
+  width: min(760px, 92%);
+  max-width: 100%;
+  padding: 0 0 60px;
+  margin: clamp(30px, 7vh, 84px) auto;
+  text-align: left;
+}
+.localResults {
+  background: var(--glass);
+  border-radius: var(--round);
+  border: 1px solid var(--chromeEdge);
+  padding: 24px;
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+}
+#start .localBrand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  margin-bottom: 20px;
+}
+.localBrand button {
+  margin-left: auto;
+}
+#start .localBrand .brand {
+  height: 31px;
+  width: 31px;
+}
+.localBrand span {
+  font-size: 11px;
+  background: var(--line);
+  color: var(--focusInk);
+  padding: 4px 8px;
+  letter-spacing: 0;
+  border-radius: 6px;
+}
+#start.localPage .homesearch {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  margin: 0 0 14px;
+  padding: 8px 10px 8px 16px;
+}
+#localInput {
+  flex: 1;
+  background: none;
+  color: var(--ink);
+  border: none;
+  outline: 0;
+  min-width: 0;
+  font-size: 16px;
+}
+.localSources {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.localSources button {
+  border-radius: var(--curve);
+  font-size: 13px;
+  padding: 6px 10px;
+}
+.localSources button[aria-pressed="true"] {
+  color: var(--base);
+  background: var(--ink);
+}
+#start .localResults p {
+  font-size: 13px;
+  color: var(--sub);
+  margin: 18px 0 10px;
+}
+#start .localHit {
+  height: auto;
+  display: flex;
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 15px 10px;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.localHit span {
+  min-width: 0;
+  flex: 1;
+}
+.localHit b,
+.localHit small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.localHit small,
+.localHit em {
+  font-size: 12px;
+  color: var(--sub);
+  font-style: normal;
+}
+.localHit b {
+  font-size: 15px;
+  font-weight: 550;
+  margin-bottom: 4px;
+}
+.localHit svg {
+  color: var(--focusInk);
+  flex: none;
+}
+.localEmpty {
+  text-align: center;
+  padding: 36px 6%;
+  border-top: 1px solid var(--line);
+}
+#range {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: min(53vh, 35vw);
+  color: color-mix(in srgb, var(--accent) 21%, #4c7085);
+  opacity: 0.63;
+}
+:root.dark #range {
+  color: color-mix(in srgb, var(--accent) 26%, #344862);
+  opacity: 0.48;
+}
+:root[data-art="Mist"][data-home="Lantern"][data-sky-style="Halo"]:not(
+    .incognito,
+    .safariHome,
+    .highContrast
+  )
+  body:not(.scenic, .browsing):has(#start:not([hidden]))
+  #range {
+  display: block;
+}
+#start.localPage .homesearch #localInput {
+  border: none;
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+}
+:root:not(.dark, .highContrast) #start .widget :is(button, svg) {
+  color: var(--focusInk);
+}
+:root:not(.dark, .highContrast) #start .widget button:hover {
+  color: var(--ink);
+}
+:root:not(.liquid, .highContrast) #start .hero .brand {
+  box-shadow: 0 2px 6px #0001;
+  border-radius: 25%;
+}
+:root:not(.liquid, .highContrast) #start .grid .tile > :first-child {
+  box-shadow:
+    0 2px 5px #0001,
+    0 1px 2px #0002,
+    inset 0 0 0 1px var(--chromeEdge);
+}
+#sky #range {
+  stroke: none;
+  fill: currentColor;
+}
+#start.localPage .localResults {
+  --glass: rgba(var(--sheet), calc(0.65 + var(--opacity) * 0.35));
+}
+:root.solid #start.localPage .localResults {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root:not(.highContrast):not(.solid):not(.liquid)
+  :is(#suggest, #pop, #settings) {
+  background: rgba(var(--sheet), calc(0.65 + var(--opacity) * 0.35));
+}
+:root:not(.highContrast):not(.liquid) #settings #pane {
+  background: color-mix(in srgb, var(--base) 64%, transparent);
+}
+:root:not(.highContrast):not(.liquid) #settings #pane .group {
+  background: color-mix(in srgb, rgb(var(--sheet)) 84%, transparent);
+}
+:root:not(.highContrast):not(.liquid) #settings #rail {
+  background: color-mix(in srgb, var(--chrome) 36%, transparent);
+}
+:root #pageName {
+  font-size: clamp(12px, calc(var(--uiSize) - 1px), 16px);
+}
+:root:is(.dark, .tinted) #titleStrip #brandMark .brand {
+  box-shadow: 0 0 0 1px var(--chromeEdge);
 }

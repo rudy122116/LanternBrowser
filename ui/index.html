@@ -4,8 +4,25 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://images.unsplash.com; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Lantern</title><style>/*STYLE*/</style></head>
 <body inert><div id="startup" role="status">Lantern</div>
-<div id="sky"></div>
+<div id="sky">
+<svg id="range" viewBox="0 0 1600 520" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">
+<defs>
+<linearGradient id="distance" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+<path id="fir" d="M0 0L-5 15l3-1-7 12 4-1-7 14 6-2-9 16 13-2v8h4v-8l13 2-9-16 6 2-7-14 4 1-7-12 3 1Z"/>
+<g id="stand"><use href="#fir" transform="translate(0 26) scale(.6)"/><use href="#fir" x="14"/><use href="#fir" transform="translate(32 16) scale(.8)"/><use href="#fir" transform="translate(40 34) scale(.52)"/><use href="#fir" transform="translate(56 22) scale(.7)"/></g>
+</defs>
+<circle cx="1444" cy="139" r="52" fill="var(--accent)" opacity=".68"/>
+<path fill="url(#distance)" d="M0 198 52 166 75 174 134 132 151 139 201 104 286 166 322 162 429 217 474 199 523 233 625 202 719 243 980 254 1097 174 1174 196 1230 170 1281 187 1349 154 1373 162 1402 141 1462 175 1569 104 1600 121V520H0Z"/>
+<path opacity=".15" d="M0 116 22 126 80 192 99 189 117 204 173 229 204 222 243 236 303 221 370 258 427 253 488 291 615 310 866 271 912 304 1188 258 1220 230 1261 222 1292 192 1346 219 1416 199 1445 210 1530 182 1600 132V520H0Z"/>
+<path opacity=".24" d="M0 218Q52 204 118 251T291 298Q393 305 431 324T698 384L1087 333 1238 296 1376 239 1420 259Q1497 247 1600 186V520H0Z"/>
+<path opacity=".3" d="M0 252Q70 264 155 323T408 402L633 443 1094 452Q1280 337 1388 326T1600 247V520H0Z"/>
+<g opacity=".6"><path d="M0 299Q95 310 163 378T471 502L593 520H0ZM1600 311Q1524 314 1459 391T1209 520H1600Z"/>
+<use href="#stand" transform="translate(-9 229) scale(1.5)"/><use href="#stand" transform="translate(45 281) scale(.9)"/><use href="#stand" transform="translate(93 325) scale(.55)"/><use href="#stand" transform="translate(121 336) scale(.6)"/><use href="#stand" transform="translate(157 368) scale(.46)"/>
+<use href="#stand" transform="translate(1610 213) scale(-2 2)"/><use href="#stand" transform="translate(1550 276) scale(-1.3 1.3)"/><use href="#stand" transform="translate(1490 333) scale(-.84 .84)"/><use href="#stand" transform="translate(1450 388) scale(-.45 .45)"/></g>
+</svg></div>
+
 <header>
+<div id="titleStrip"><div id="brandMark"></div><bdi id="pageName" dir="auto"></bdi></div>
 <div id="bar">
 <div id="navGroup"><div id="lights"><button data-act="quit" title="Close window"></button><button data-act="min" title="Minimize"></button><button data-act="max" title="Zoom"></button></div>
 <div id="left"></div>

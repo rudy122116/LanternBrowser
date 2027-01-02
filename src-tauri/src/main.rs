@@ -609,7 +609,10 @@ impl App {
         self.emit(json!(["rules", self.policy.borrow().rules.summary()]))
     }
     fn configure(&mut self, p: V) -> Result<()> {
-        if p["onlineSuggest"] != true || p["suggestions"] != true {
+        if p["engine"] == "Lantern Local (Alpha)"
+            || p["onlineSuggest"] != true
+            || p["suggestions"] != true
+        {
             self.autocomplete.cancel();
         }
         #[cfg(target_os = "macos")]
@@ -926,7 +929,11 @@ impl App {
             Msg::Panel(instance, text) => self.panel_message(instance, &text)?,
             Msg::Suggestions(id, items) => {
                 let p = &self.policy.borrow().prefs;
-                if !self.private && p["onlineSuggest"] == true && p["suggestions"] == true {
+                if !self.private
+                    && p["engine"] != "Lantern Local (Alpha)"
+                    && p["onlineSuggest"] == true
+                    && p["suggestions"] == true
+                {
                     self.emit(json!(["suggestions", id, items]))?;
                 }
             }
@@ -986,7 +993,10 @@ impl App {
                     }
                     "suggest" if !self.private => {
                         let p = &self.policy.borrow().prefs;
-                        if p["suggestions"] == true && p["onlineSuggest"] == true {
+                        if p["suggestions"] == true
+                            && p["engine"] != "Lantern Local (Alpha)"
+                            && p["onlineSuggest"] == true
+                        {
                             self.autocomplete.query(
                                 &self.proxy,
                                 id,

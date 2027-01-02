@@ -132,7 +132,9 @@ const { chromium } = require("playwright-core"),
             r("#address").right,
             r("#right").left,
             r("#right").right,
-            r("#caption")?.left || innerWidth,
+            r("#caption")?.bottom <= r("#right").top
+              ? innerWidth
+              : r("#caption")?.left || innerWidth,
             r("#left").right,
             r("#address").left,
           ];

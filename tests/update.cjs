@@ -181,7 +181,9 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
             box("#address").right,
             box("#right button").left,
             box("#right button:last-child").right,
-            box("#caption").left,
+            box("#caption").bottom <= box("#right").top
+              ? innerWidth
+              : box("#caption").left,
             box("#address").left,
           ];
         });

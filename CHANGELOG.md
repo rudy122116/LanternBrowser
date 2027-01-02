@@ -1,5 +1,12 @@
 # Lantern release notes
 
+## 4.0.0 · New browser design and Lantern Local
+
+- Introduce a centered page title, separate window controls, an expanded address field, compact tab accents and refreshed Settings, menus and Start Page.
+- Keep the existing 22 settings categories, 214 rows, theme names, browsing engines and custom layouts. Mist now has a layered landscape on the Lantern layout with the Halo finish.
+- Add an optional local search engine with source filters, accent-insensitive matching and offline results. Private windows search only private tabs and the built-in directory.
+- [Downloads and checksums](downloads/4.0.0)
+
 ## 3.10.0 · Profiles, site apps and device privacy
 
 - Create, rename and open separate local browser profiles and preserve the original Default profile.

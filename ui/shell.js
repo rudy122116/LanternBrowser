@@ -182,40 +182,40 @@ function save() {
 }
 // Background, glass, highlight and mode. No remote assets required.
 const palettes = {
-  Safari: ["#272a2e", "#24272c", "#9ecbff", true],
-  Midnight: ["#070a12", "#171d31", "#94acff", true],
-  Cobalt: ["#08132a", "#142958", "#75bbff", true],
-  Orchid: ["#1d0e25", "#391d42", "#efa3ff", true],
-  Rosewood: ["#201019", "#40202d", "#ffaab8", true],
-  Moss: ["#11170e", "#26301d", "#c0dc85", true],
-  Copper: ["#180f0c", "#32211b", "#ffa379", true],
-  Storm: ["#101820", "#263542", "#bcd0df", true],
-  Plum: ["#180f1c", "#312034", "#e7bce8", true],
-  Petrol: ["#09181a", "#183537", "#79ddc4", true],
-  Ink: ["#090909", "#171717", "#fafafa", true],
-  Graphite: ["#111214", "#222427", "#ffbb68", true],
-  Sand: ["#e9d8bd", "#fff4df", "#904912", false],
-  Porcelain: ["#ebeef3", "#fafcff", "#315486", false],
-  Mint: ["#d2eee9", "#effffb", "#00614f", false],
-  Peach: ["#f6dfd1", "#fff3ec", "#a14325", false],
-  Periwinkle: ["#dfe1fb", "#f4f4ff", "#5144ad", false],
-  Parchment: ["#e7dfc9", "#fbf7e7", "#716025", false],
+  Safari: ["#272a2e", "#34383e", "#9ccbff", true],
+  Midnight: ["#0e1222", "#1d233a", "#9caeff", true],
+  Cobalt: ["#101c34", "#1a3254", "#7ccaff", true],
+  Orchid: ["#241327", "#3b2344", "#f1a4f6", true],
+  Rosewood: ["#26171e", "#422630", "#ffb3b9", true],
+  Moss: ["#171e16", "#293527", "#badd89", true],
+  Copper: ["#211814", "#3b2a22", "#ffaf77", true],
+  Storm: ["#17202a", "#283743", "#b5d8eb", true],
+  Plum: ["#211929", "#382943", "#deb2eb", true],
+  Petrol: ["#0d2021", "#1c383b", "#76d9cb", true],
+  Ink: ["#070809", "#151619", "#f7f8fa", true],
+  Graphite: ["#17191c", "#282b30", "#f5ba71", true],
+  Sand: ["#f1e7d5", "#fff7ea", "#8b5014", false],
+  Porcelain: ["#e8edf2", "#f9fcff", "#325b89", false],
+  Mint: ["#e0f2ed", "#f3fffb", "#006450", false],
+  Peach: ["#f9e8dc", "#fff7f2", "#993c1e", false],
+  Periwinkle: ["#e6e8fc", "#f7f7ff", "#493d9a", false],
+  Parchment: ["#f1ebd9", "#fffbed", "#70591c", false],
 
-  Dark: ["#101011", "#1e1e1f", "#e4b578", true],
-  Obsidian: ["#000000", "#101011", "#d5d7db", true],
-  Fjord: ["#0b1321", "#192c40", "#88d3ff", true],
-  Spruce: ["#081811", "#19332b", "#96deb1", true],
-  Amethyst: ["#161022", "#332446", "#c7a6ff", true],
-  Espresso: ["#1a120f", "#37291f", "#f2bb80", true],
-  Ember: ["#180d10", "#3d2026", "#ff9385", true],
-  Lagoon: ["#04161b", "#10363e", "#64e7db", true],
-  Carbon: ["#101315", "#22282b", "#d3ed78", true],
-  Light: ["#e9e9eb", "#f7f9fd", "#e4b578", false],
-  Linen: ["#ede2cd", "#fff9ed", "#9c541c", false],
-  Blossom: ["#f7dfe7", "#fff4f8", "#aa3868", false],
-  Glacier: ["#dae8fa", "#f3f8ff", "#215abb", false],
-  Sage: ["#dfecdf", "#f5fcf1", "#256748", false],
-  Iris: ["#e9e1fa", "#faf7ff", "#7045ae", false],
+  Dark: ["#111317", "#202329", "#f5b959", true],
+  Obsidian: ["#020204", "#101114", "#c2c7d4", true],
+  Fjord: ["#101b2c", "#1b3047", "#82d5fb", true],
+  Spruce: ["#0f1f1b", "#1c342d", "#8fdfb9", true],
+  Amethyst: ["#1d172b", "#352950", "#c8afff", true],
+  Espresso: ["#211915", "#392c25", "#f6c48a", true],
+  Ember: ["#211417", "#3c2529", "#ff9481", true],
+  Lagoon: ["#0b1c25", "#153944", "#5ee5e2", true],
+  Carbon: ["#13171a", "#252b30", "#d1ec7b", true],
+  Light: ["#eef0f2", "#f9fafb", "#2163b9", false],
+  Linen: ["#f4ecde", "#fffaf2", "#914e18", false],
+  Blossom: ["#f9e8ed", "#fff8fa", "#a2325a", false],
+  Glacier: ["#e4effc", "#f6fbff", "#1e5ab4", false],
+  Sage: ["#e7efe5", "#f7fcf6", "#266449", false],
+  Iris: ["#eee8fa", "#fbf9ff", "#6a41ad", false],
 };
 const themeNames = ["System", ...Object.keys(palettes)];
 function effectiveTheme(hour = new Date().getHours()) {
@@ -856,13 +856,22 @@ function displayAddress() {
   const url = new URL(current.url);
   return p.showOrigin ? url.origin : url.host.replace(/^www\./, "");
 }
+function updateCaption() {
+  $("#pageName").textContent =
+    current.title || host(current.url) || tr("Start Page");
+}
 function refreshAddress() {
+  updateCaption();
   const idn =
     p.showIDN &&
     current.url.includes("xn--") &&
     here()
       .split(".")
       .some((part) => part.startsWith("xn--"));
+  field.placeholder =
+    p.engine === LOCAL_ENGINE
+      ? LOCAL_ENGINE
+      : tr("Search or enter website name");
   $("#address").classList.toggle("idnWarn", !!idn);
   $("#address").title = idn
     ? "Internationalized hostname shown in ASCII. Check the spelling before continuing."
@@ -893,7 +902,7 @@ function createTabNode(t) {
     '"><button class="tabName" data-tab="' +
     t.id +
     '" title="' +
-    esc(t.url || tr("Start Page")) +
+    esc(t.url || (t.localTerm ? LOCAL_ENGINE : tr("Start Page"))) +
     '">' +
     (p.tabIcons ? (t.url ? logo({ url: t.url }, true) : icon("home")) : "") +
     '<span class="clip">' +
@@ -1009,7 +1018,7 @@ function draw(reuseHeight = false) {
 }
 let recentlyClosed = [],
   engineVersion = "",
-  version = "3.10.0",
+  version = "4.0.0",
   noteTimer;
 const logoHTML =
   '<svg class="brand" role="img" aria-label="Lantern" viewBox="0 0 128 128" style="stroke:none"><rect width="128" height="128" rx="31" fill="#15161b"/><g fill="#ffae45"><path d="M47 41V31a17 17 0 0 1 34 0v10h-5V31a12 12 0 0 0-24 0v10zM46 38h3v-6h30v6h3l11 9q2 4-3 4H37q-5 0-3-4zM41 54h6l-8 28 6 13h-6l-6-13zm46 0h-6l8 28-6 13h6l6-13zM39 97h50q3 0 4 3l3 6q1 4-4 4H36q-5 0-4-4l3-6q1-3 4-3z"/><path fill-rule="evenodd" d="M51 54h26l7 27-6 12H50l-6-12zm13 6-3 10-11 3 11 3 3 11 3-11 11-3-11-3z"/></g></svg>';
@@ -1116,6 +1125,9 @@ function historyHost(entry) {
   return visitHosts.get(entry);
 }
 function start() {
+  $("#start").classList.toggle("localPage", !!current.localTerm);
+  $("#gallery").hidden = !!current.localTerm;
+  if (current.localTerm) return localSearch.render();
   if (privateMode) return incognitoStart();
   if (safariHomeActive() && !p.safariWidgets) return renderCoast("");
   const tiles = (items, tail = "") =>
@@ -1572,6 +1584,218 @@ const floating = (() => {
   return { animate, hide, position, mirror, action, outside };
 })();
 
+// The Local index is per-window. Cache normalization by object, never a copy of
+// the profile. A deleted bookmark or cleared visit stops matching immediately.
+const localSearch = (() => {
+  const directory = [
+    ["Wikipedia", "en.wikipedia.org", "encyclopedia reference knowledge wiki"],
+    [
+      "OpenStreetMap",
+      "www.openstreetmap.org",
+      "maps geography places directions",
+    ],
+    ["GitHub", "github.com", "development code software projects repositories"],
+    [
+      "MDN Web Docs",
+      "developer.mozilla.org",
+      "javascript programming html css api web development",
+    ],
+    ["Rust", "rust-lang.org", "programming language cargo systems development"],
+    [
+      "Khan Academy",
+      "www.khanacademy.org",
+      "learning education mathematics courses",
+    ],
+    ["NASA", "www.nasa.gov", "science space planets astronomy"],
+    ["Project Gutenberg", "www.gutenberg.org", "free books reading literature"],
+    ["Wikimedia Commons", "commons.wikimedia.org", "media photos images"],
+    [
+      "Internet Archive",
+      "archive.org",
+      "library books wayback machine history",
+    ],
+    ["Wiktionary", "en.wiktionary.org", "language dictionary definitions"],
+    ["Servo", "servo.org", "browser engine rust web development"],
+  ].map(([title, domain, tags]) => ({
+    title,
+    url: "https://" + domain + "/",
+    tags,
+  }));
+  const index = new WeakMap();
+  const fold = (value) =>
+    value
+      .normalize("NFKD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase()
+      .replace(/ł/g, "l");
+  function entry(item, builtIn) {
+    let cached = index.get(item);
+    const title = String(item.title || "");
+    if (cached?.url === item.url && cached?.title === title) return cached;
+    const url = safeUrl(item.url);
+    if (!url) return;
+    const domain = host(url).replace(/^www\./, "");
+    const name = fold(title),
+      target = fold(domain);
+    cached = {
+      url,
+      title,
+      domain,
+      name,
+      target,
+      hay: name + " " + fold(url) + (builtIn ? " " + item.tags : ""),
+    };
+    index.set(item, cached);
+    return cached;
+  }
+  function find(text, limit, scope = "all") {
+    const q = fold(text.trim()).slice(0, 512),
+      words = q.split(/\s+/);
+    const sources = [["overview", tr("Open tabs"), tabs, 60]];
+    if (!privateMode) {
+      sources.push(
+        ["bookmark", tr("Bookmarks"), db.bookmarks, 48],
+        ["reading", tr("Save for Later"), db.reading, 36],
+      );
+      if (p.remember) sources.push(["history", tr("History"), db.history, 15]);
+    }
+    sources.push(["directory", "Directory", directory, 0]);
+    const hits = new Map();
+    for (const [key, label, items, boost] of sources) {
+      if (scope !== "all" && key !== scope) continue;
+      for (const item of items) {
+        if (!item?.url) continue;
+        const e = entry(item, key === "directory");
+        if (!e || !words.every((w) => e.hay.includes(w))) continue;
+        const score =
+          boost +
+          (e.name === q || e.target === q
+            ? 120
+            : e.name.startsWith(q) || e.target.startsWith(q)
+              ? 65
+              : e.name.includes(q)
+                ? 30
+                : 0);
+        const prev = hits.get(e.url);
+        if (prev) continue; // Prefer the open tab, then the saved title over a visit.
+        hits.set(e.url, {
+          title: e.title || e.domain,
+          url: e.url,
+          kind:
+            key === "overview"
+              ? key
+              : key === "directory"
+                ? "search"
+                : "bookmark",
+          tab: key === "overview" ? item : null,
+          detail: label,
+          score,
+        });
+      }
+    }
+    return {
+      hits: [...hits.values()]
+        .sort((a, b) => b.score - a.score)
+        .slice(0, limit),
+      count: hits.size,
+      sources,
+    };
+  }
+  function open(text) {
+    if (text.length > 512)
+      return notice("Use 512 characters or fewer for Lantern Local.");
+    if (current.url || (p.newSearch && !current.localTerm)) add("");
+    current.localTerm = text;
+    current.localScope = "all";
+    current.title = LOCAL_ENGINE;
+    selectTab(current);
+    $("main").scrollTop = 0;
+  }
+  function render() {
+    const panel = $("#start");
+    panel.previousMarkup = null;
+    const scope = current.localScope,
+      { hits, count, sources } = find(current.localTerm, 50, scope);
+    const filters = [["all", "All"], ...sources]
+      .map(
+        ([key, label]) =>
+          '<button data-scope="' +
+          key +
+          '" aria-pressed="' +
+          (key === scope) +
+          '">' +
+          esc(label) +
+          "</button>",
+      )
+      .join("");
+    panel.innerHTML =
+      '<section class="localResults"><div class="localBrand">' +
+      logoHTML +
+      'Lantern Local <span>Alpha</span><button data-act="start" title="' +
+      esc(tr("Start Page")) +
+      '">' +
+      icon("home") +
+      "</button></div>" +
+      '<label class="homesearch">' +
+      icon("search") +
+      '<input id="localInput" aria-label="Search on this device" maxlength="512" autocomplete="off" spellcheck="false"><button id="localRun" title="Search on this device">' +
+      icon("forward") +
+      "</button></label>" +
+      '<div class="localSources">' +
+      filters +
+      '</div><p role="status">' +
+      (count > 50
+        ? "Top 50 of " + count
+        : count === 1
+          ? "1 result"
+          : count + " results") +
+      " · On this device only</p>" +
+      (hits
+        .map(
+          (hit) =>
+            '<button class="localHit" ' +
+            (hit.tab
+              ? 'data-tab="' + hit.tab.id
+              : 'data-url="' + esc(hit.url)) +
+            '">' +
+            icon(hit.kind) +
+            '<span><b dir="auto">' +
+            esc(hit.title) +
+            '</b><small dir="ltr">' +
+            esc(hit.url) +
+            "</small></span><em>" +
+            esc(hit.detail) +
+            "</em>" +
+            icon("forward") +
+            "</button>",
+        )
+        .join("") ||
+        '<div class="localEmpty"><strong>No matches here</strong><p>Try fewer words or choose another source. Lantern Local searches saved titles and addresses and a small directory of websites.</p></div>') +
+      "<p>Queries stay in this tab. Opening a website connects to that site.</p></section>";
+    const input = $("#localInput");
+    input.value = current.localTerm;
+    const run = () => {
+      if (input.value.trim()) open(input.value.trim());
+    };
+    input.onkeydown = (e) => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        run();
+      }
+    };
+    $("#localRun").onclick = run;
+    for (const button of panel.querySelectorAll("[data-scope]"))
+      button.onclick = () => {
+        current.localScope = button.dataset.scope;
+        render();
+        panel
+          .querySelector('[data-scope="' + current.localScope + '"]')
+          .focus({ preventScroll: true });
+      };
+  }
+  return { find, open, render };
+})();
+
 const completion = (() => {
   const box = $("#suggest");
   let input,
@@ -1618,6 +1842,10 @@ const completion = (() => {
     let query;
     const url = address(text, p, (s) => (query = s));
     close();
+    if (query && p.engine === LOCAL_ENGINE) {
+      node.blur();
+      return localSearch.open(query);
+    }
     if (!url)
       return notice("Enter a search or an HTTP(S) URL without credentials");
     if (enabled() && validText(query) && rememberUrl(url)) {
@@ -1692,6 +1920,21 @@ const completion = (() => {
         ? ""
         : node.value.trim();
     const key = typed.toLowerCase();
+    if (p.engine === LOCAL_ENGINE) {
+      if (p.suggestions && key && key.length <= 160) {
+        rows = localSearch.find(typed, 6).hits;
+        let query;
+        address(typed, p, (s) => (query = s));
+        if (query)
+          rows.unshift({
+            kind: "search",
+            query,
+            title: query,
+            detail: LOCAL_ENGINE,
+          });
+      }
+      return render();
+    }
     const seen = new Set();
     if (enabled())
       for (const query of db.searches) {
@@ -1750,6 +1993,7 @@ const completion = (() => {
           if (
             ticket !== seq ||
             !input ||
+            p.engine === LOCAL_ENGINE ||
             !p.onlineSuggest ||
             !p.suggestions ||
             privateMode
@@ -1769,6 +2013,7 @@ const completion = (() => {
       !waiting ||
       ticket !== seq ||
       privateMode ||
+      p.engine === LOCAL_ENGINE ||
       !p.onlineSuggest ||
       !p.suggestions ||
       !Array.isArray(items)
@@ -2802,9 +3047,15 @@ function overview() {
   box.hidden = false;
   box.classList.remove("quick", "editor");
   box.removeAttribute("style");
-  box.style.top = "46px";
-  box.style.right = "min(28px,3vw)";
+  const anchor = $("#bar [data-act=overview]").getBoundingClientRect();
+  box.style.top =
+    (anchor.bottom || $("#bar").getBoundingClientRect().bottom) + 6 + "px";
   box.style.left = "auto";
+  box.style.right =
+    Math.max(
+      12,
+      Math.min(innerWidth - box.offsetWidth - 12, innerWidth - anchor.right),
+    ) + "px";
   box.innerHTML =
     '<div class="spread"><h3>' +
     tabs.length +
@@ -2964,6 +3215,8 @@ function go(u, newTab = false) {
   else {
     const reuse =
       current.url && !pair && !side && !busy() && !current.sleep && !vertical();
+    delete current.localTerm;
+    delete current.localScope;
     current.url = u;
     current.title = "";
     current.sleep = false;
@@ -3159,14 +3412,6 @@ function pop(k, point) {
     layout();
     return;
   }
-  if (k === "menu" && !point && !p.toolbarOrder) {
-    // Align with the right edge without measuring the popover synchronously.
-    el.style.left =
-      platform === "windows" ? "calc(100% - 454px)" : "calc(100% - 324px)";
-    el.style.top = "49px";
-    layout(true);
-    return;
-  }
   const box = $('[data-act="' + k + '"]')?.getBoundingClientRect();
   const width = el.offsetWidth,
     height = el.offsetHeight;
@@ -3183,7 +3428,10 @@ function pop(k, point) {
       12,
       Math.min(
         innerHeight - height - 16,
-        point?.[1] ?? (k === "gallery" ? innerHeight - height - 66 : 49),
+        point?.[1] ??
+          (k === "gallery"
+            ? innerHeight - height - 66
+            : (box?.bottom || $("#bar").getBoundingClientRect().bottom) + 6),
       ),
     ) + "px";
   layout();
@@ -3777,7 +4025,12 @@ const groups = [
     ],
   ],
   [
-    ["engine", "Search engine", [...Object.keys(engines), "Custom"]],
+    [
+      "engine",
+      "Search engine",
+      [...Object.keys(engines), "Custom", LOCAL_ENGINE],
+      "Lantern Local (Alpha) searches this device and a small built-in site directory. No online suggestions, bangs or saved queries.",
+    ],
     [
       "suggestions",
       "Search suggestions",
@@ -3788,7 +4041,7 @@ const groups = [
       "onlineSuggest",
       "Online suggestions",
       "bool",
-      "With suggestions on, send partial searches to DuckDuckGo. Off in private windows.",
+      "With suggestions on, send partial searches to DuckDuckGo. Off in private windows and Lantern Local.",
     ],
     [
       "recentSearches",
@@ -4569,6 +4822,11 @@ function act(a) {
       if (!current.url && p.focusAddress) act("address");
       break;
     case "start":
+      if (current.localTerm) {
+        delete current.localTerm;
+        delete current.localScope;
+        current.title = "";
+      }
       if (current.url) {
         const index = tabs.indexOf(current);
         send("drop", current.id);
@@ -4908,6 +5166,7 @@ function change(e) {
       .querySelectorAll('[data-pref="' + k + '"]')
       .forEach((el) => (el.checked = !!p[k]));
   if (["liquidGlass", "solid", "safariHome", "safariSites"].includes(k)) rows();
+  if (k === "engine") refreshAddress();
   if (k === "remember" && !p.remember) {
     recentlyClosed = [];
     resetReport();
@@ -5046,7 +5305,7 @@ document.addEventListener("click", (e) => {
   else if ((t = hit("[data-tab]"))) selectTab(tabsById.get(+t.dataset.tab));
   else if ((t = hit("[data-act]"))) act(t.dataset.act);
 });
-$("#bar").onmousedown = (e) => {
+$("#titleStrip").onmousedown = $("#bar").onmousedown = (e) => {
   if (e.button === 0 && !e.target.closest("button,input,.tab"))
     send(platform === "windows" && e.detail === 2 ? "max" : "drag");
 };
@@ -5148,6 +5407,16 @@ function localizeChrome() {
   field.placeholder = tr("Search or enter website name");
   field.setAttribute("aria-label", field.placeholder);
   $("#shield").title = tr("Privacy Report");
+  const mark = $("#brandMark");
+  mark.innerHTML = logoHTML + "<span></span>";
+  mark.lastChild.textContent = privateMode
+    ? tr("Incognito")
+    : siteApp?.name ||
+      (identity.id !== "default" && identity.name
+        ? "Lantern · " + identity.name
+        : "Lantern");
+  if (platform === "linux" && $("#lights"))
+    $("#titleStrip").prepend($("#lights"));
   $("#privateBar span").textContent = tr("Incognito");
   $("#privateBar button").textContent = tr("Close window");
   if (platform === "windows") {
@@ -5157,7 +5426,7 @@ function localizeChrome() {
     if (!controls) {
       controls = document.createElement("div");
       controls.id = "caption";
-      $("#bar").append(controls);
+      $("#titleStrip").append(controls);
     }
     const max = document.body.classList.contains("maximized");
     controls.innerHTML = [
@@ -5335,7 +5604,8 @@ function init(state, os) {
         );
     }
     const newDay = db.date !== day();
-    if (!current.url && p.clock && !document.hidden) clock();
+    if (!current.url && !current.localTerm && p.clock && !document.hidden)
+      clock();
     if (
       p.rotateArt !== "Fixed" &&
       (!safariHomeActive() || p.safariWallpaper) &&
@@ -5354,7 +5624,7 @@ function init(state, os) {
         .forEach((el) => (el.textContent = 0));
       save();
     }
-    if (!current.url && !document.hidden) {
+    if (!current.url && !current.localTerm && !document.hidden) {
       updateWidgets(newDay);
       if (newDay) updateReport();
     }
@@ -5539,6 +5809,7 @@ window.receive = ([kind, id, value, finished]) => {
   if (kind === "title") {
     if (tab.title === value) return;
     tab.title = value;
+    if (tab === current) updateCaption();
     const node = tabNodes.get(tab);
     if (node) {
       node.label = value;
