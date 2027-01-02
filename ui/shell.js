@@ -182,40 +182,39 @@ function save() {
 }
 // Background, glass, highlight and mode. No remote assets required.
 const palettes = {
-  Safari: ["#272a2e", "#34383e", "#9ccbff", true],
-  Midnight: ["#0e1222", "#1d233a", "#9caeff", true],
-  Cobalt: ["#101c34", "#1a3254", "#7ccaff", true],
-  Orchid: ["#241327", "#3b2344", "#f1a4f6", true],
-  Rosewood: ["#26171e", "#422630", "#ffb3b9", true],
-  Moss: ["#171e16", "#293527", "#badd89", true],
-  Copper: ["#211814", "#3b2a22", "#ffaf77", true],
-  Storm: ["#17202a", "#283743", "#b5d8eb", true],
-  Plum: ["#211929", "#382943", "#deb2eb", true],
-  Petrol: ["#0d2021", "#1c383b", "#76d9cb", true],
-  Ink: ["#070809", "#151619", "#f7f8fa", true],
-  Graphite: ["#17191c", "#282b30", "#f5ba71", true],
-  Sand: ["#f1e7d5", "#fff7ea", "#8b5014", false],
-  Porcelain: ["#e8edf2", "#f9fcff", "#325b89", false],
-  Mint: ["#e0f2ed", "#f3fffb", "#006450", false],
-  Peach: ["#f9e8dc", "#fff7f2", "#993c1e", false],
-  Periwinkle: ["#e6e8fc", "#f7f7ff", "#493d9a", false],
-  Parchment: ["#f1ebd9", "#fffbed", "#70591c", false],
+  Midnight: ["#10111d", "#1a1e2e", "#9da9fb", true],
+  Cobalt: ["#101829", "#192841", "#86bafa", true],
+  Orchid: ["#211725", "#302336", "#ebb1ff", true],
+  Rosewood: ["#21161b", "#36232b", "#fda9bf", true],
+  Moss: ["#151c15", "#222d20", "#b9d58a", true],
+  Copper: ["#1c1513", "#2b201b", "#eeac84", true],
+  Storm: ["#141d24", "#202d38", "#b0d5f3", true],
+  Plum: ["#1d1621", "#2b2132", "#e0b8ea", true],
+  Petrol: ["#0d1a1e", "#182b32", "#7ed7ce", true],
+  Ink: ["#09090a", "#161617", "#f0f0ef", true],
+  Graphite: ["#202226", "#2d3035", "#c0c6d1", true],
+  Sand: ["#f6f0e5", "#fffaf1", "#874f1a", false],
+  Porcelain: ["#eff3f7", "#fafcff", "#355e89", false],
+  Mint: ["#eaf6f1", "#f8fefb", "#126855", false],
+  Peach: ["#fcf0e9", "#fff9f4", "#994928", false],
+  Periwinkle: ["#eeeffd", "#fafaff", "#5348a2", false],
+  Parchment: ["#f6f2e6", "#fffdf5", "#6e5928", false],
 
-  Dark: ["#111317", "#202329", "#f5b959", true],
-  Obsidian: ["#020204", "#101114", "#c2c7d4", true],
-  Fjord: ["#101b2c", "#1b3047", "#82d5fb", true],
-  Spruce: ["#0f1f1b", "#1c342d", "#8fdfb9", true],
-  Amethyst: ["#1d172b", "#352950", "#c8afff", true],
-  Espresso: ["#211915", "#392c25", "#f6c48a", true],
-  Ember: ["#211417", "#3c2529", "#ff9481", true],
-  Lagoon: ["#0b1c25", "#153944", "#5ee5e2", true],
-  Carbon: ["#13171a", "#252b30", "#d1ec7b", true],
-  Light: ["#eef0f2", "#f9fafb", "#2163b9", false],
-  Linen: ["#f4ecde", "#fffaf2", "#914e18", false],
-  Blossom: ["#f9e8ed", "#fff8fa", "#a2325a", false],
-  Glacier: ["#e4effc", "#f6fbff", "#1e5ab4", false],
-  Sage: ["#e7efe5", "#f7fcf6", "#266449", false],
-  Iris: ["#eee8fa", "#fbf9ff", "#6a41ad", false],
+  Dark: ["#101113", "#1a1c20", "#f6b960", true],
+  Obsidian: ["#020203", "#101012", "#bcc1cc", true],
+  Fjord: ["#0f1926", "#18283b", "#84c4ea", true],
+  Spruce: ["#0e1b17", "#1a2b24", "#81d5ab", true],
+  Amethyst: ["#1a1524", "#282035", "#c2a6f4", true],
+  Espresso: ["#1b1612", "#2b231e", "#eac197", true],
+  Ember: ["#1e1415", "#302022", "#f99787", true],
+  Lagoon: ["#0b1920", "#142b34", "#72d8df", true],
+  Carbon: ["#121517", "#1b2024", "#c5de82", true],
+  Light: ["#f7f8fa", "#ffffff", "#255ab4", false],
+  Linen: ["#f8f3ec", "#fffbf7", "#905323", false],
+  Blossom: ["#fbf0f4", "#fffbfc", "#9f345d", false],
+  Glacier: ["#eef5fd", "#f9fcff", "#2457ac", false],
+  Sage: ["#eef4ec", "#fbfcfa", "#306846", false],
+  Iris: ["#f4effd", "#fcfbff", "#7349a9", false],
 };
 const themeNames = ["System", ...Object.keys(palettes)];
 function effectiveTheme(hour = new Date().getHours()) {
@@ -385,11 +384,9 @@ function commands(split = false) {
     db.setups.forEach((value, i) =>
       item(value.name, "Home setup", () => useSetup(i)),
     );
-    item("Toggle Liquid Glass", "Display", () => act("glassToggle"));
     item("New incognito window", "Private browsing", () =>
       act("privateWindow"),
     );
-    item("Safari theme and start page", "Themes", () => act("safariTheme"));
     item("Downloads", "Action", () => act("transfers"));
     item("Widget studio", "Home", () => settings(18));
     item("Filter checker", "Privacy", () => settings(19));
@@ -557,7 +554,6 @@ const toolbar = (() => {
     layout();
     if (focus) {
       focus.focus({ preventScroll: true });
-      glassMotion.spring(focus);
     }
   }
   function move(from, to) {
@@ -901,7 +897,7 @@ function createTabNode(t) {
     '"><button class="tabName" data-tab="' +
     t.id +
     '" title="' +
-    esc(t.url || (t.localTerm ? t.title : tr("Start Page"))) +
+    esc(t.url || (t.webTerm ? t.title : tr("Start Page"))) +
     '">' +
     (p.tabIcons ? (t.url ? logo({ url: t.url }, true) : icon("home")) : "") +
     '<span class="clip">' +
@@ -1017,7 +1013,7 @@ function draw(reuseHeight = false) {
 }
 let recentlyClosed = [],
   engineVersion = "",
-  version = "4.1.0",
+  version = "4.2.0",
   noteTimer;
 const logoHTML =
   '<svg class="brand" role="img" aria-label="Lantern" viewBox="0 0 128 128" style="stroke:none"><rect width="128" height="128" rx="31" fill="#15161b"/><g fill="#ffae45"><path d="M47 41V31a17 17 0 0 1 34 0v10h-5V31a12 12 0 0 0-24 0v10zM46 38h3v-6h30v6h3l11 9q2 4-3 4H37q-5 0-3-4zM41 54h6l-8 28 6 13h-6l-6-13zm46 0h-6l8 28-6 13h6l6-13zM39 97h50q3 0 4 3l3 6q1 4-4 4H36q-5 0-4-4l3-6q1-3 4-3z"/><path fill-rule="evenodd" d="M51 54h26l7 27-6 12H50l-6-12zm13 6-3 10-11 3 11 3 3 11 3-11 11-3-11-3z"/></g></svg>';
@@ -1124,12 +1120,10 @@ function historyHost(entry) {
   return visitHosts.get(entry);
 }
 function start() {
-  $("#start").classList.toggle("localPage", !!current.localTerm);
-  $("#gallery").hidden = !!current.localTerm;
+  $("#start").classList.toggle("webPage", !!current.webTerm);
+  $("#gallery").hidden = !!current.webTerm;
   if (current.web) return privateWeb.render();
-  if (current.localTerm) return localSearch.render();
   if (privateMode) return incognitoStart();
-  if (safariHomeActive() && !p.safariWidgets) return renderCoast("");
   const tiles = (items, tail = "") =>
     '<div class="grid">' +
     items
@@ -1159,11 +1153,7 @@ function start() {
     tail +
     "</div>";
   const counts = new Map();
-  if (
-    !safariHomeActive() &&
-    p.frequent &&
-    (p.homeStyle !== "Still" || expanded)
-  )
+  if (p.frequent && (p.homeStyle !== "Still" || expanded))
     for (const x of db.history) {
       const h = historyHost(x);
       if (!counts.has(h))
@@ -1260,8 +1250,10 @@ function start() {
       ? card(
           "history",
           "Recently Closed",
-          links(recentlyClosed) ||
-            "<p>Closed tabs will appear here during this session.</p>",
+          (recentlyClosed.length
+            ? links(recentlyClosed) +
+              action("clearClosed", "Clear all", "close")
+            : "") || "<p>Closed tabs will appear here during this session.</p>",
           recentlyClosed.length ? "reopen" : "",
         )
       : "";
@@ -1304,7 +1296,6 @@ function start() {
     Activity: performance,
   };
   if (p.homeStyle !== "Still" || expanded) extras(card, parts);
-  if (safariHomeActive()) parts.Privacy = parts.Closed = "";
   const widgets = cardSequence()
     .map((k) =>
       parts[k]
@@ -1338,7 +1329,6 @@ function start() {
         "</div>"
       : "";
   const cards = widgets ? '<div class="widgets">' + widgets + "</div>" : "";
-  if (safariHomeActive()) return renderCoast(cards);
   const freq =
     p.frequent && recent.length
       ? "<h2>" + tr("Frequently Visited") + "</h2>" + tiles(recent)
@@ -1584,336 +1574,6 @@ const floating = (() => {
   return { animate, hide, position, mirror, action, outside };
 })();
 
-// The Local index is per-window. Cache normalization by object, never a copy of
-// the profile. A deleted bookmark or cleared visit stops matching immediately.
-const localSearch = (() => {
-  const directory = [
-    ["Wikipedia", "en.wikipedia.org", "encyclopedia reference knowledge wiki"],
-    [
-      "OpenStreetMap",
-      "www.openstreetmap.org",
-      "maps geography places directions",
-    ],
-    ["GitHub", "github.com", "development code software projects repositories"],
-    [
-      "MDN Web Docs",
-      "developer.mozilla.org",
-      "javascript programming html css api web development",
-    ],
-    ["Rust", "rust-lang.org", "programming language cargo systems development"],
-    [
-      "Khan Academy",
-      "www.khanacademy.org",
-      "learning education mathematics courses",
-    ],
-    ["NASA", "www.nasa.gov", "science space planets astronomy"],
-    ["Project Gutenberg", "www.gutenberg.org", "free books reading literature"],
-    ["Wikimedia Commons", "commons.wikimedia.org", "media photos images"],
-    [
-      "Internet Archive",
-      "archive.org",
-      "library books wayback machine history",
-    ],
-    ["Wiktionary", "en.wiktionary.org", "language dictionary definitions"],
-    ["Servo", "servo.org", "browser engine rust web development"],
-  ].map(([title, domain, tags]) => ({
-    title,
-    url: "https://" + domain + "/",
-    tags,
-  }));
-  const index = new WeakMap();
-  const fold = (value) =>
-    value
-      .normalize("NFKD")
-      .replace(/\p{M}/gu, "")
-      .toLowerCase()
-      .replace(/ł/g, "l");
-  function entry(item, builtIn) {
-    let cached = index.get(item);
-    const title = String(item.title || "");
-    if (cached?.url === item.url && cached?.title === title) return cached;
-    const url = safeUrl(item.url);
-    if (!url) return;
-    const domain = host(url).replace(/^www\./, "");
-    const name = fold(title),
-      target = fold(domain);
-    cached = {
-      url,
-      title,
-      domain,
-      name,
-      target,
-      hay: name + " " + fold(url) + (builtIn ? " " + item.tags : ""),
-    };
-    index.set(item, cached);
-    return cached;
-  }
-  function find(text, limit, scope = "all") {
-    const q = fold(text.trim()).slice(0, 512),
-      words = q.split(/\s+/);
-    const sources = [["overview", tr("Open tabs"), tabs, 60]];
-    if (!privateMode) {
-      sources.push(
-        ["bookmark", tr("Bookmarks"), db.bookmarks, 48],
-        ["reading", tr("Save for Later"), db.reading, 36],
-      );
-      if (p.remember) sources.push(["history", tr("History"), db.history, 15]);
-    }
-    sources.push(["directory", "Directory", directory, 0]);
-    const hits = new Map();
-    for (const [key, label, items, boost] of sources) {
-      if (scope !== "all" && key !== scope) continue;
-      for (const item of items) {
-        if (!item?.url) continue;
-        const e = entry(item, key === "directory");
-        if (!e || !words.every((w) => e.hay.includes(w))) continue;
-        const score =
-          boost +
-          (e.name === q || e.target === q
-            ? 120
-            : e.name.startsWith(q) || e.target.startsWith(q)
-              ? 65
-              : e.name.includes(q)
-                ? 30
-                : 0);
-        const prev = hits.get(e.url);
-        if (prev) continue; // Prefer the open tab, then the saved title over a visit.
-        hits.set(e.url, {
-          title: e.title || e.domain,
-          url: e.url,
-          kind:
-            key === "overview"
-              ? key
-              : key === "directory"
-                ? "search"
-                : "bookmark",
-          tab: key === "overview" ? item : null,
-          detail: label,
-          score,
-        });
-      }
-    }
-    return {
-      hits: [...hits.values()]
-        .sort((a, b) => b.score - a.score)
-        .slice(0, limit),
-      count: hits.size,
-      sources,
-    };
-  }
-  function open(text) {
-    if (text.length > 512)
-      return notice("Use 512 characters or fewer for Lantern Local.");
-    if (current.url || (p.newSearch && !current.localTerm)) add("");
-    delete current.web;
-    current.localTerm = text;
-    current.localScope = "all";
-    current.title = LOCAL_ENGINE;
-    selectTab(current);
-    $("main").scrollTop = 0;
-  }
-  function render() {
-    const panel = $("#start");
-    panel.previousMarkup = null;
-    const scope = current.localScope,
-      { hits, count, sources } = find(current.localTerm, 50, scope);
-    const filters = [["all", "All"], ...sources]
-      .map(
-        ([key, label]) =>
-          '<button data-scope="' +
-          key +
-          '" aria-pressed="' +
-          (key === scope) +
-          '">' +
-          esc(label) +
-          "</button>",
-      )
-      .join("");
-    panel.innerHTML =
-      '<section class="localResults"><div class="localBrand">' +
-      logoHTML +
-      'Lantern Local <span>Alpha</span><button data-act="start" title="' +
-      esc(tr("Start Page")) +
-      '">' +
-      icon("home") +
-      "</button></div>" +
-      '<label class="homesearch">' +
-      icon("search") +
-      '<input id="localInput" aria-label="Search on this device" maxlength="512" autocomplete="off" spellcheck="false"><button id="localRun" title="Search on this device">' +
-      icon("forward") +
-      "</button></label>" +
-      '<div class="localSources">' +
-      filters +
-      '</div><p role="status">' +
-      (count > 50
-        ? "Top 50 of " + count
-        : count === 1
-          ? "1 result"
-          : count + " results") +
-      " · On this device only</p>" +
-      (hits
-        .map(
-          (hit) =>
-            '<button class="localHit" ' +
-            (hit.tab
-              ? 'data-tab="' + hit.tab.id
-              : 'data-url="' + esc(hit.url)) +
-            '">' +
-            icon(hit.kind) +
-            '<span><b dir="auto">' +
-            esc(hit.title) +
-            '</b><small dir="ltr">' +
-            esc(hit.url) +
-            "</small></span><em>" +
-            esc(hit.detail) +
-            "</em>" +
-            icon("forward") +
-            "</button>",
-        )
-        .join("") ||
-        '<div class="localEmpty"><strong>No matches here</strong><p>Try fewer words or choose another source. Lantern Local searches saved titles and addresses and a small directory of websites.</p></div>') +
-      "<p>Queries stay in this tab. Opening a website connects to that site.</p></section>";
-    const input = $("#localInput");
-    input.value = current.localTerm;
-    const run = () => {
-      if (input.value.trim()) open(input.value.trim());
-    };
-    input.onkeydown = (e) => {
-      if (e.key === "Enter" && !e.isComposing) {
-        e.preventDefault();
-        run();
-      }
-    };
-    $("#localRun").onclick = run;
-    for (const button of panel.querySelectorAll("[data-scope]"))
-      button.onclick = () => {
-        current.localScope = button.dataset.scope;
-        render();
-        panel
-          .querySelector('[data-scope="' + current.localScope + '"]')
-          .focus({ preventScroll: true });
-      };
-  }
-  return { find, open, render };
-})();
-
-// Only explicit submissions from the trusted browser shell start a lookup.
-// Tab properties never enter the profile, which persists just session URLs.
-const privateWeb = (() => {
-  let sequence = 0;
-  const errors = {
-    limited:
-      "DuckDuckGo asked for verification or limited searches. Try again later.",
-    network:
-      "The search service could not be reached. Check the connection and try again.",
-    unavailable: "DuckDuckGo returned an unreadable response. Try again later.",
-    busy: "Other searches are still finishing. Try again shortly.",
-    invalid: "Enter a search of up to 512 characters.",
-    disabled: "Web search is disabled by the search engine or site settings.",
-  };
-  function open(term) {
-    if (p.engine !== WEB_ENGINE) return notice(errors.disabled);
-    if (!term || term.length > 512 || /[\x00-\x1f\x7f]/.test(term))
-      return notice(errors.invalid);
-    if (/^!\S+\s/.test(term))
-      return notice("Remove the ! shortcut to search privately.");
-    if (current.url || (p.newSearch && !current.localTerm)) add("");
-    const id = ++sequence;
-    current.web = { id, loading: true };
-    current.localTerm = term;
-    current.localScope = "all";
-    current.title = WEB_ENGINE;
-    selectTab(current);
-    $("main").scrollTop = 0;
-    send("privateWeb", id, term);
-  }
-  function receive(id, hits, error) {
-    const tab = tabs.find((t) => t.web?.id === id);
-    if (!tab || !tab.web.loading || p.engine !== WEB_ENGINE) return;
-    tab.web = { id, error, hits: Array.isArray(hits) ? hits.slice(0, 12) : [] };
-    if (tab === current && $("#webBody")) fill();
-  }
-  function fill() {
-    const area = $("#webBody"),
-      { loading, hits, error } = current.web;
-    area.setAttribute("aria-busy", String(!!loading));
-    if (loading) {
-      area.innerHTML =
-        '<div class="webStatus" role="status">Searching the web…</div>';
-      return;
-    }
-    if (error || !hits?.length) {
-      area.innerHTML =
-        '<div class="webStatus" role="status"><b>' +
-        (error ? "Search unavailable" : "No web results") +
-        "</b><p>" +
-        (error
-          ? errors[error] || errors.unavailable
-          : "Try a shorter phrase or different keywords.") +
-        "</p></div>";
-      return;
-    }
-    area.replaceChildren();
-    for (const hit of hits) {
-      const url = safeUrl(hit?.url);
-      if (!url || !hit.title) continue;
-      const link = document.createElement("button");
-      link.className = "webHit";
-      link.dataset.url = url;
-      link.title = url;
-      link.innerHTML =
-        '<small dir="ltr"></small><b dir="auto"></b><span dir="auto"></span>';
-      link.children[0].textContent = new URL(url).hostname;
-      link.children[1].textContent = hit.title;
-      link.children[2].textContent = hit.snippet || "";
-      area.append(link);
-    }
-  }
-  function render() {
-    const panel = $("#start");
-    panel.previousMarkup = null;
-    panel.innerHTML =
-      '<section class="localResults webResults"><div class="localBrand">' +
-      logoHTML +
-      'Private Web <span>Alpha</span><button data-act="start" title="' +
-      esc(tr("Start Page")) +
-      '">' +
-      icon("home") +
-      "</button></div>" +
-      '<label class="homesearch">' +
-      icon("search") +
-      '<input autocomplete="off" spellcheck="false" maxlength="512" id="webInput" aria-label="Search the web"><button id="webRun" title="Search the web">' +
-      icon("forward") +
-      "</button></label>" +
-      '<div class="webMeta">' +
-      icon("shield") +
-      "<details><summary>Web results from DuckDuckGo</summary><p>DuckDuckGo receives the submitted words and can see your connection’s IP address. Lantern sends no browser cookies, profile, history or drafts with the search. Opening a result connects you to the website in a new tab using your usual browsing settings.</p></details></div>" +
-      '<div id="webBody" aria-live="polite"></div></section>';
-    const input = $("#webInput");
-    input.value = current.localTerm;
-    input.onkeydown = (e) => {
-      if (e.key === "Enter" && !e.isComposing) {
-        e.preventDefault();
-        completion.submit(input);
-      }
-    };
-    $("#webRun").onclick = () => completion.submit(input);
-    fill();
-  }
-  function reset() {
-    // Do not leave an old online form active after switching to an offline engine.
-    if (!p || p.engine === WEB_ENGINE) return;
-    for (const tab of tabs)
-      if (tab.web) {
-        delete tab.web;
-        delete tab.localTerm;
-        delete tab.localScope;
-        tab.title = "";
-      }
-  }
-  return { open, render, receive, reset };
-})();
-
 const completion = (() => {
   const box = $("#suggest");
   let input,
@@ -1963,9 +1623,7 @@ const completion = (() => {
     close();
     if (query && lanternSearch(p.engine)) {
       node.blur();
-      return p.engine === WEB_ENGINE
-        ? privateWeb.open(query)
-        : localSearch.open(query);
+      return privateWeb.open(query);
     }
     if (!url)
       return notice("Enter a search or an HTTP(S) URL without credentials");
@@ -2043,7 +1701,7 @@ const completion = (() => {
     const key = typed.toLowerCase();
     if (lanternSearch(p.engine)) {
       if (p.suggestions && key && key.length <= 160) {
-        rows = localSearch.find(typed, 6).hits;
+        rows = privateWeb.suggest(typed);
         let query;
         address(typed, p, (s) => (query = s));
         if (query)
@@ -2051,10 +1709,7 @@ const completion = (() => {
             kind: "search",
             query,
             title: query,
-            detail:
-              p.engine === WEB_ENGINE
-                ? "Private Web · DuckDuckGo"
-                : LOCAL_ENGINE,
+            detail: "Lantern Private Web",
           });
       }
       return render();
@@ -3340,8 +2995,7 @@ function go(u, newTab = false) {
     const reuse =
       current.url && !pair && !side && !busy() && !current.sleep && !vertical();
     delete current.web;
-    delete current.localTerm;
-    delete current.localScope;
+    delete current.webTerm;
     current.url = u;
     current.title = "";
     current.sleep = false;
@@ -3567,7 +3221,10 @@ function stats() {
     today() +
     "</b> today · <b data-total>" +
     db.total +
-    "</b> all time</p>"
+    "</b> all time</p>" +
+    '<div id="reportStats">' +
+    reportValues() +
+    "</div>"
   );
 }
 const languages = {
@@ -3830,7 +3487,7 @@ const categories = [
   ["Site Permissions", "shield", "#6954ab"],
   ["Widgets", "layout", "#567ec4"],
   ["Filter Lab", "shield", "#5ba584"],
-  ["Display & Glass", "gallery", "#347df6"],
+  ["Display", "gallery", "#347df6"],
   ["Profiles & Apps", "profiles", "#5979bb"],
 ];
 const groups = [
@@ -4153,8 +3810,14 @@ const groups = [
     [
       "engine",
       "Search engine",
-      [...Object.keys(engines), "Custom", LOCAL_ENGINE, WEB_ENGINE],
-      "Private Web sends submitted words to DuckDuckGo, which can see your IP address. No cookies, profile data or typed drafts are sent with the search. Local stays offline. Neither saves search terms.",
+      [...Object.keys(engines), "Custom", WEB_ENGINE],
+      "Lantern Private Web ranks a limited index of websites and articles on this device. Your query stays here.",
+    ],
+    [
+      "indexRefresh",
+      "Refresh Lantern’s web index daily",
+      "bool",
+      "With Private Web selected, fetch public feeds independently of searches. Publishers can see your IP address. Off in private windows.",
     ],
     [
       "suggestions",
@@ -4166,7 +3829,7 @@ const groups = [
       "onlineSuggest",
       "Online suggestions",
       "bool",
-      "With suggestions on, send partial searches to DuckDuckGo. Off in private windows, Lantern Local and Private Web.",
+      "With suggestions on, send partial searches to DuckDuckGo. Off in private windows and Private Web.",
     ],
     [
       "recentSearches",
@@ -4203,20 +3866,6 @@ const groups = [
   ],
   [
     ["theme", "Theme", themeNames],
-    ["safariPreset", "Safari theme and start page", "safari"],
-    [
-      "safariHome",
-      "Use Safari Home with the Safari theme",
-      "bool",
-      "Switch off to keep your current Home layout with Safari colors.",
-    ],
-    [
-      "safariSites",
-      "Safari favorites",
-      ["Automatic", "My favorites", "Reference"],
-    ],
-    ["safariWallpaper", "Show wallpaper on Safari Home"],
-    ["safariWidgets", "Show additional Home widgets on Safari Home"],
     ["galleryThemes", "Theme library", "palette"],
     ["themeAccent", "Use matching accents on color themes"],
     ["accent", "Accent color", ["Honey", "Blue", "Mint", "Lilac", "Rose"]],
@@ -4378,44 +4027,6 @@ const groups = [
     ],
   ],
   [
-    ["preview", "Liquid Glass preview", "material"],
-    [
-      "liquidGlass",
-      "Liquid Glass",
-      "bool",
-      "Translucent controls with a refractive edge. Solid surfaces override the effect.",
-    ],
-    [
-      "glassLens",
-      "Lens depth",
-      [0, 100],
-      "Adjust the rounded highlights at the edge of glass surfaces.",
-    ],
-    [
-      "glassLight",
-      "Follow pointer",
-      "bool",
-      "Move the reflection across the toolbar and preview.",
-    ],
-    ["edgeLight", "Edge highlights", [0, 100]],
-    [
-      "glassBounce",
-      "Spring strength",
-      [0, 100],
-      "Set to zero for still controls. Follows Reduce Motion.",
-    ],
-    [
-      "glassType",
-      "Liquid lettering",
-      "bool",
-      "Gently stretch and highlight labels when pressing a glass control.",
-    ],
-    [
-      "reduceGlass",
-      "Reduce transparency effects",
-      "bool",
-      "Keep the highlights and skip backdrop blur.",
-    ],
     ["blur", "Glass blur", [0, 48]],
     ["opacity", "Glass opacity", [25, 100]],
     ["solid", "Solid surfaces instead of glass"],
@@ -4447,14 +4058,6 @@ function row([k, label, type, desc]) {
     attrs = ' data-pref="' + k + '" aria-label="' + esc(label) + '" ';
   let control = "";
   if (type === "inEditor" && !$("#search").value.trim()) return "";
-  if (type === "safari")
-    return (
-      '<div class="safariChoice"><div><strong>Safari</strong><small>' +
-      tr("Graphite toolbar, favorites and a privacy report") +
-      "</small></div>" +
-      action("safariTheme", "Apply Safari theme", "layout") +
-      "</div>"
-    );
   if (type === "monitor") return performancePanel();
   if (type === "toolbar")
     return (
@@ -4466,7 +4069,6 @@ function row([k, label, type, desc]) {
       action("arrangeTools", "Customize…", "gallery") +
       "</div>"
     );
-  if (type === "material") return glassPreview();
   if (type === "selective") return dataTools();
   if (type === "plans") return layoutPicker();
   if (type === "snapshots") return setupEditor();
@@ -4606,6 +4208,7 @@ const privateUnavailable = new Set([
   "identityManager",
   "checkAtStartup",
   "onlineSuggest",
+  "indexRefresh",
   "recentSearches",
   "home",
   "remember",
@@ -4705,7 +4308,7 @@ function rows(transition = false) {
         (!q && i === category ? "selected" : "") +
         '">' +
         icon(ico) +
-        '<span class="glassLabel">' +
+        '<span class="categoryLabel">' +
         name +
         "</span></button>";
     if (!cached && (q || i === category))
@@ -4815,10 +4418,7 @@ function act(a) {
   if (a === "arrangeTools") return toolbar.mode(true);
   switch (a) {
     case "releaseIdle":
-    case "glassToggle":
-    case "safariTheme":
     case "clearClosed":
-    case "safariEdit":
     case "display":
     case "perf":
     case "keepHost":
@@ -4954,10 +4554,9 @@ function act(a) {
       if (!current.url && p.focusAddress) act("address");
       break;
     case "start":
-      if (current.localTerm) {
+      if (current.webTerm) {
         delete current.web;
-        delete current.localTerm;
-        delete current.localScope;
+        delete current.webTerm;
         current.title = "";
       }
       if (current.url) {
@@ -5006,7 +4605,6 @@ function act(a) {
     case "shield":
     case "gallery":
     case "dark":
-      if (a === "gallery" && safariHomeActive()) return settings(13);
       pop(a);
       break;
     case "settings":
@@ -5078,7 +4676,6 @@ function act(a) {
 function wall(name) {
   p.rotateArt = "Fixed";
   p.wall = name;
-  if (safariHomeActive()) p.safariWallpaper = true;
   save();
   theme();
   if (popup) dismiss();
@@ -5091,6 +4688,14 @@ function setDomain(k, flag) {
     .join("\n");
 }
 function validPrefs(raw) {
+  raw = { ...raw };
+  for (const k of ["theme", "dayTheme", "nightTheme"])
+    if (raw[k] === "Safari") raw[k] = "Graphite";
+  if (raw.engine === "Lantern Local (Alpha)") {
+    raw.engine = WEB_ENGINE;
+    raw.indexRefresh = false;
+  }
+
   const clean = JSON.parse(JSON.stringify(defaults));
   for (const [k, , type] of [
     ...groups.flat(),
@@ -5178,6 +4783,7 @@ function validPrefs(raw) {
     Object.assign(clean, {
       checkAtStartup: false,
       onlineSuggest: false,
+      indexRefresh: false,
       recentSearches: false,
       remember: false,
       restore: false,
@@ -5235,28 +4841,12 @@ function change(e) {
   }
   if (k === "disableJs") releasePrime();
   if (k === "warmLimit" || k === "deferBackground") prepareBackground();
-  if (k === "liquidGlass" && p.liquidGlass) p.solid = false;
-  if (k === "solid" && p.solid) p.liquidGlass = false;
   if (k === "homeStyle") {
     expanded = false;
-    if (safariHomeActive()) p.safariHome = false;
   }
   if (k === "shieldDetails" && !p.shieldDetails) resetReport();
   if (k === "historyLimit" && e.type === "change")
     db.history = db.history.slice(0, p.historyLimit);
-  if (
-    t.type === "range" &&
-    e.type === "input" &&
-    ["glassBounce", "edgeLight"].includes(k)
-  ) {
-    if (k === "edgeLight")
-      document.documentElement.style.setProperty(
-        "--edge",
-        String(p.edgeLight / 100),
-      );
-    glassMotion.preview();
-    return;
-  }
   if (t.type === "range" && e.type === "input") {
     // Preview chrome locally while dragging. Commit once on change.
     theme();
@@ -5283,8 +4873,6 @@ function change(e) {
     if ($("[data-pref=schedule]"))
       $("[data-pref=schedule]").checked = p.schedule;
   }
-  if (["glassBounce", "glassType", "edgeLight"].includes(k))
-    glassMotion.preview();
   if (k === "focusMinutes") focusAction(true);
   if (!current.url && k !== "note" && e.type !== "input") start();
   if (["fullAddress", "showOrigin", "highlightHttp", "showIDN"].includes(k))
@@ -5298,10 +4886,9 @@ function change(e) {
     document
       .querySelectorAll('[data-pref="' + k + '"]')
       .forEach((el) => (el.checked = !!p[k]));
-  if (["liquidGlass", "solid", "safariHome", "safariSites"].includes(k)) rows();
-  if (k === "engine") {
+  if (["engine", "indexRefresh", "siteDeny"].includes(k)) {
     completion.close();
-    privateWeb.reset();
+    privateWeb.configure();
     rows();
     updateBar();
     if (!current.url) start();
@@ -5313,7 +4900,6 @@ function change(e) {
   }
   if (["noRemoteArt", "cardOrder"].includes(k)) rows();
 
-  if (["liquidGlass", "solid"].includes(k)) glassMotion.preview();
   if (k === "pause" && $("#shieldState"))
     $("#shieldState").outerHTML = shieldSummary();
   if (k === "tabs") side = false;
@@ -5377,7 +4963,7 @@ $("#import").onchange = async (e) => {
     if (f.size > 500000) throw Error("file size");
     const next = validPrefs(JSON.parse(await f.text()));
     db.prefs = p = next;
-    privateWeb.reset();
+    privateWeb.configure();
     completion.close();
     completion.clean();
     localizeChrome();
@@ -5719,6 +5305,7 @@ function init(state, os) {
     observer.observe(header);
   }
   send("configure", p);
+  privateWeb.configure();
   if (!privateMode && p.checkAtStartup)
     setTimeout(() => updateAction(true), 10000);
   if (siteApp) add(siteApp.url);
@@ -5733,6 +5320,7 @@ function init(state, os) {
   } else add(p.home);
   draw();
   function maintenance() {
+    privateWeb.tick();
     if (
       p.schedule &&
       effectiveTheme() !== document.documentElement.dataset.activeTheme
@@ -5749,11 +5337,10 @@ function init(state, os) {
         );
     }
     const newDay = db.date !== day();
-    if (!current.url && !current.localTerm && p.clock && !document.hidden)
+    if (!current.url && !current.webTerm && p.clock && !document.hidden)
       clock();
     if (
       p.rotateArt !== "Fixed" &&
-      (!safariHomeActive() || p.safariWallpaper) &&
       document.documentElement.dataset.art !== effectiveWall()
     )
       paintWall();
@@ -5769,7 +5356,7 @@ function init(state, os) {
         .forEach((el) => (el.textContent = 0));
       save();
     }
-    if (!current.url && !current.localTerm && !document.hidden) {
+    if (!current.url && !current.webTerm && !document.hidden) {
       updateWidgets(newDay);
       if (newDay) updateReport();
     }
@@ -5788,7 +5375,7 @@ function init(state, os) {
   setTimeout(present, 120);
 }
 window.receive = ([kind, id, value, finished]) => {
-  if (kind === "webAnswer") return privateWeb.receive(id, value, finished);
+  if (kind === "indexUpdate") return privateWeb.receive(id, value);
   if (kind === "suggestions") return completion.results(id, value);
   if (kind === "panelAction") return floating.action(id, value);
   if (kind === "outside") return floating.outside();
@@ -5841,6 +5428,7 @@ window.receive = ([kind, id, value, finished]) => {
           tabs: "Separate",
           showOrigin: true,
           onlineSuggest: false,
+          indexRefresh: false,
           recentSearches: false,
         },
         designVersion: 3,

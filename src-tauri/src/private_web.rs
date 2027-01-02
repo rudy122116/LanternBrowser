@@ -1,95 +1,199 @@
-//! Stateless, user-submitted searches. Only the trusted shell sends this message.
-//! No website WebView, browser data store, suggestion service or remote renderer.
+//! Lantern's query-independent publisher index. This module has no method that
+//! accepts search terms or an arbitrary request URL. Ranking runs in the shell.
 use crate::{settings, Msg, Proxy};
-use serde::Serialize;
-use std::{io::Read, time::Duration};
+use serde_json::{json, Value as V};
+use std::{
+    io::Read,
+    path::Path,
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
 use url::Url;
 
-pub const HOST: &str = "html.duckduckgo.com";
-const ENDPOINT: &str = "https://html.duckduckgo.com/html/";
-const LIMIT: u64 = 1_048_576;
-#[derive(Serialize, Debug)]
-pub struct Hit {
-    title: String,
-    url: String,
-    snippet: String,
+const SOURCES: &[(&str, &str, &str)] = &[
+    ("https://news.mit.edu/rss/feed", "news.mit.edu", "Science"),
+    ("https://www.nasa.gov/feed/", "nasa.gov", "Science"),
+    (
+        "https://feeds.bbci.co.uk/news/world/rss.xml",
+        "bbc.com",
+        "News",
+    ),
+    (
+        "https://blog.rust-lang.org/feed.xml",
+        "blog.rust-lang.org",
+        "Code",
+    ),
+    ("https://blog.python.org/rss.xml", "blog.python.org", "Code"),
+    ("https://www.w3.org/blog/feed/", "w3.org", "Code"),
+    (
+        "https://www.smithsonianmag.com/rss/latest_articles/",
+        "smithsonianmag.com",
+        "Culture",
+    ),
+    ("https://www.eff.org/rss/updates.xml", "eff.org", "News"),
+    (
+        "https://www.mozilla.org/en-US/firefox/releases/feed.xml",
+        "mozilla.org",
+        "Code",
+    ),
+    (
+        "https://www.esa.int/rssfeed/Our_Activities/Space_Science",
+        "esa.int",
+        "Science",
+    ),
+];
+pub fn publishers(allowed: impl Fn(&str) -> bool) -> Vec<usize> {
+    SOURCES
+        .iter()
+        .enumerate()
+        .filter(|(_, (url, domain, _))| allowed(domain) && allowed(url.split('/').nth(2).unwrap()))
+        .map(|(i, _)| i)
+        .collect()
 }
-pub type Answer = Result<Vec<Hit>, &'static str>;
-
-// Keep no queue of searches. Each request has its own TLS client and drops it
-// after a bounded response. Discard answers to tabs that no longer need them.
 #[derive(Default)]
 pub struct Worker {
-    running: usize,
+    busy: bool,
 }
 impl Worker {
     pub fn finish(&mut self) {
-        self.running = self.running.saturating_sub(1);
+        self.busy = false
     }
-    pub fn submit(&mut self, proxy: &Proxy, id: u64, text: &str) -> Result<(), &'static str> {
-        let text = text.trim();
-        if id == 0
-            || text.is_empty()
-            || text.chars().count() > 512
-            || text.chars().any(char::is_control)
-        {
-            return Err("invalid");
+    pub fn load(
+        &mut self,
+        proxy: &Proxy,
+        root: &Path,
+        allowed: Vec<usize>,
+        force: bool,
+        auto: bool,
+    ) -> std::io::Result<()> {
+        if self.busy {
+            return Ok(());
         }
-        if self.running >= 3 {
-            return Err("busy");
-        }
-        let query = text.to_owned();
+        let path = root.join("public-index-v1.json");
         let sender = proxy.clone();
+        let run = move || {
+            let now = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs();
+            let mut db = settings::read(&path)
+                .ok()
+                .filter(V::is_object)
+                .unwrap_or(json!({}));
+            let last = db["checked"].as_u64().unwrap_or_default();
+            let refresh = force || (auto && (last > now || now - last >= 86400));
+            let snapshot = |db: &V, done: bool| {
+                let mut pages = Vec::new();
+                for &i in &allowed {
+                    if let Some(items) = db[SOURCES[i].0].as_array() {
+                        for item in items.iter().take(80) {
+                            if let Some(url) =
+                                item[0].as_str().and_then(|u| destination(u, SOURCES[i].1))
+                            {
+                                pages.push(json!([url, item[1], item[2], SOURCES[i].2]));
+                            }
+                        }
+                    }
+                }
+                let state = json!({"pages":pages,"updated":db["updated"],"ok":db["ok"],"sources":allowed.iter().map(|&i|SOURCES[i].0).collect::<Vec<_>>(),"error":db["ok"]==0});
+                sender
+                    .send_event(Msg::IndexUpdate(Box::new(state), done))
+                    .is_ok()
+            };
+            if !snapshot(&db, !refresh) || !refresh {
+                return;
+            }
+            let mut ok = 0;
+            // At most three simultaneous transports, one bounded download per feed.
+            for batch in allowed.chunks(3) {
+                std::thread::scope(|scope| {
+                    let workers = batch
+                        .iter()
+                        .map(|&i| scope.spawn(move || fetch(i)))
+                        .collect::<Vec<_>>();
+                    for (&i, w) in batch.iter().zip(workers) {
+                        if let Ok(Some(entries)) = w.join() {
+                            db[SOURCES[i].0] = entries;
+                            ok += 1;
+                        }
+                    }
+                });
+            }
+            if ok > 0 {
+                db["updated"] = now.into();
+            }
+            db["ok"] = ok.into();
+            db["checked"] = now.into();
+            let _ = settings::save(&path, &db);
+            snapshot(&db, true);
+        };
         std::thread::Builder::new()
-            .name("private-web".to_owned())
-            .spawn(move || {
-                let result = fetch(client(true), ENDPOINT, &query);
-                let _ = sender.send_event(Msg::WebAnswer(id, result));
-            })
-            .map_err(|_| "busy")?;
-        self.running += 1;
+            .name("publisher-index".into())
+            .spawn(run)?;
+        self.busy = true;
         Ok(())
     }
 }
-fn client(secure: bool) -> ureq::Agent {
-    ureq::AgentBuilder::new()
-        .https_only(secure)
+fn fetch(i: usize) -> Option<V> {
+    let (address, domain, _) = SOURCES[i];
+    let client = ureq::AgentBuilder::new()
+        .https_only(true)
         .redirects(0)
-        .timeout_connect(Duration::from_secs(5))
-        .timeout(Duration::from_secs(12))
-        .user_agent("Lantern")
-        .build()
-}
-fn fetch(agent: ureq::Agent, endpoint: &str, query: &str) -> Answer {
-    let response = agent
-        .post(endpoint)
-        .set("Accept", "text/html")
+        .timeout(Duration::from_secs(8))
+        .user_agent("Lantern-FeedReader/1.0")
+        .build();
+    let response = client
+        .get(address)
+        .set(
+            "Accept",
+            "application/rss+xml, application/atom+xml, application/xml, text/xml",
+        )
         .set("Accept-Encoding", "identity")
-        .send_form(&[("q", query)])
-        .map_err(|e| match e {
-            ureq::Error::Status(403 | 429, _) => "limited",
-            ureq::Error::Status(_, _) => "unavailable",
-            _ => "network",
-        })?;
-    if response.status() == 202 {
-        return Err("limited");
+        .call()
+        .ok()?;
+    if response.status() != 200 {
+        return None;
     }
-    if response.status() != 200 || !response.content_type().eq_ignore_ascii_case("text/html") {
-        return Err("unavailable");
-    }
-    let mut html = String::new();
+    let mut body = String::new();
     response
         .into_reader()
-        .take(LIMIT + 1)
-        .read_to_string(&mut html)
-        .map_err(|_| "network")?;
-    if html.len() as u64 > LIMIT {
-        return Err("unavailable");
+        .take(1_048_577)
+        .read_to_string(&mut body)
+        .ok()?;
+    if body.len() > 1_048_576 {
+        return None;
     }
-    parse(&html)
+    parse(&body, domain)
 }
-
-// Decode the provider's limited text format only. Never return HTML to the UI.
+fn destination(link: &str, domain: &str) -> Option<String> {
+    if link.len() > 2048 {
+        return None;
+    }
+    let mut url = Url::parse(link.trim()).ok()?;
+    if url.scheme() != "https" || !settings::is_web_url(&url) || url.port().is_some() {
+        return None;
+    }
+    let host = url.domain()?;
+    let matches = |d: &str| host == d || host.strip_suffix(d).is_some_and(|s| s.ends_with('.'));
+    if !matches(domain) && !(domain == "bbc.com" && matches("bbc.co.uk")) {
+        return None;
+    }
+    url.set_fragment(None);
+    if url.query().is_some() {
+        let pairs = url
+            .query_pairs()
+            .filter(|(k, _)| {
+                !k.starts_with("utm_")
+                    && !matches!(k.as_ref(), "fbclid" | "gclid" | "at_medium" | "at_campaign")
+            })
+            .map(|(k, v)| (k.into_owned(), v.into_owned()))
+            .collect::<Vec<_>>();
+        url.set_query(None);
+        if !pairs.is_empty() {
+            url.query_pairs_mut().extend_pairs(pairs);
+        }
+    }
+    Some(url.into())
+}
 fn decode(mut s: &str) -> String {
     let mut out = String::new();
     while let Some((before, after)) = s.split_once('&') {
@@ -157,178 +261,106 @@ fn attr<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
     }
     Some(tail[1..].split_once(quote)?.0)
 }
-fn destination(raw: &str) -> Option<String> {
-    if raw.len() > 8192 {
+// Extract a small text-only subset of RSS/Atom. Never resolve DTDs or render markup.
+fn value<'a>(item: &'a str, name: &str) -> Option<&'a str> {
+    let tag = item.split_once(&format!("<{name}"))?.1;
+    if !tag.starts_with('>') && !tag.starts_with(' ') {
         return None;
     }
-    let link = decode(raw);
-    let base = Url::parse(ENDPOINT).ok()?;
-    let mut u = base.join(&link).ok()?;
-    let provider = |u: &Url| {
-        u.host_str()
-            .is_some_and(|s| s == "duckduckgo.com" || s.ends_with(".duckduckgo.com"))
+    let t = tag
+        .split_once('>')?
+        .1
+        .split_once(&format!("</{name}>"))?
+        .0
+        .trim();
+    Some(
+        t.strip_prefix("<![CDATA[")
+            .and_then(|s| s.strip_suffix("]]>"))
+            .unwrap_or(t),
+    )
+}
+fn parse(body: &str, domain: &str) -> Option<V> {
+    if body.contains("<!DOCTYPE") || body.contains("<!ENTITY") {
+        return None;
+    }
+    let atom = body.contains("<entry");
+    let (begin, end) = if atom {
+        ("<entry", "</entry>")
+    } else {
+        ("<item", "</item>")
     };
-    if provider(&u) {
-        if !matches!(u.path(), "/l/" | "/l") {
-            return None;
-        }
-        let inner = u.query_pairs().find(|(k, _)| k == "uddg")?.1;
-        u = Url::parse(&inner).ok()?;
-    }
-    if !settings::is_web_url(&u) || provider(&u) || u.as_str().len() > 4096 {
-        return None;
-    }
-    let domain = u.domain()?.trim_end_matches('.');
-    if !domain.contains('.') || domain.ends_with(".localhost") || domain.ends_with(".local") {
-        return None;
-    }
-    Some(u.into())
-}
-fn parse(html: &str) -> Answer {
-    if html.contains("anomaly-modal") || html.contains("anomaly.js") {
-        return Err("limited");
-    }
-    let mut hits = Vec::<Hit>::new();
-    let mut pending = None;
-    for anchor in html.split("<a").skip(1) {
-        let Some((tag, body)) = anchor.split_once('>') else {
+    let mut pages = Vec::new();
+    for part in body.split(begin).skip(1).take(100) {
+        let Some((item, _)) = part.split_once(end) else {
             continue;
         };
-        let Some((label, _)) = body.split_once("</a>") else {
+        let Some(title) = value(item, "title")
+            .map(|s| plain(&decode(s), 160))
+            .filter(|s| !s.is_empty())
+        else {
             continue;
         };
-        let Some(class) = attr(tag, " class=") else {
+        let href = if atom {
+            item.split("<link").skip(1).find_map(|tag| {
+                let head = tag.split_once('>')?.0;
+                if attr(head, " rel=").is_some_and(|rel| rel != "alternate") {
+                    return None;
+                }
+                attr(head, " href=")
+            })
+        } else {
+            value(item, "link")
+        };
+        let Some(url) = href.and_then(|s| destination(&decode(s), domain)) else {
             continue;
         };
-        if class.split_whitespace().any(|c| c == "result__a") {
-            if hits.len() >= 12 {
-                break;
-            }
-            pending = None;
-            let Some(url) = attr(tag, " href=").and_then(destination) else {
-                continue;
-            };
-            let title = plain(label, 180);
-            if title.is_empty() || hits.iter().any(|h| h.url == url) {
-                continue;
-            }
-            pending = Some(hits.len());
-            hits.push(Hit {
-                url,
-                title,
-                snippet: String::new(),
-            });
-        } else if class.split_whitespace().any(|c| c == "result__snippet") {
-            if let Some(i) = pending.take() {
-                hits[i].snippet = plain(label, 360)
-            }
+        let text = value(item, if atom { "summary" } else { "description" })
+            .map(|s| plain(&decode(s), 240))
+            .unwrap_or_default();
+        pages.push(json!([url, title, text]));
+        if pages.len() == 80 {
+            break;
         }
     }
-    if hits.is_empty() && !html.contains("no-results") && !html.contains("No results found") {
-        return Err("unavailable");
-    }
-    Ok(hits)
+    (!pages.is_empty()).then_some(V::Array(pages))
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    const PAGE: &str = r#"<a class="result__a" rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.org%2Fpage%3Fa%3D1%26b%3D2&amp;rut=abc">A <b>guide</b> &amp; more</a>
- <a class="result__snippet">An &#xE9;clair &lt;img&gt;</a>
- <a href="https://example.org/page?a=1&amp;b=2" class="result__a">Duplicate</a>
- <a class="result__a" href="javascript:alert(1)">Unsafe</a>
- <a class="result__a" href="https://user:pass@bad.example/">Credentials</a>
- <a class="result__a" href="https://duckduckgo.com/y.js?ad=1">Ad</a>
- <a class="result__a" href="https://other.example/">Second</a>"#;
     #[test]
-    fn result_text_and_destinations() {
-        let hits = parse(PAGE).unwrap();
-        assert_eq!(hits.len(), 2);
-        assert_eq!(hits[0].url, "https://example.org/page?a=1&b=2");
-        assert_eq!(hits[0].title, "A guide & more");
-        assert_eq!(hits[0].snippet, "An éclair <img>");
-        assert_eq!(hits[1].title, "Second");
-        for url in [
-            "file:///tmp/x",
-            "http://127.0.0.1/",
-            "https://x.local/",
-            "https://[::1]/",
-            "//duckduckgo.com/l/?uddg=data:secret",
+    fn rss_sanitizes_and_limits() {
+        let sample="<item><title><![CDATA[Space &amp; Earth]]></title><link>https://www.nasa.gov/a?utm_source=x&amp;ok=1#article</link><description>&lt;b&gt;New&lt;/b&gt; discovery</description></item>";
+        let rows = parse(&sample.repeat(110), "nasa.gov").unwrap();
+        assert_eq!(
+            rows[0],
+            json!([
+                "https://www.nasa.gov/a?ok=1",
+                "Space & Earth",
+                "New discovery"
+            ])
+        );
+        assert_eq!(rows.as_array().unwrap().len(), 80);
+        assert!(parse(&format!("<!DOCTYPE rss>{sample}"), "nasa.gov").is_none());
+    }
+    #[test]
+    fn atom_and_host_boundary() {
+        let item = r#"<entry><title>Rust</title><link rel="self" href="https://rust-lang.org/x"/><link href="https://blog.rust-lang.org/y"/><summary>Hello</summary></entry>"#;
+        assert_eq!(
+            parse(item, "blog.rust-lang.org").unwrap()[0][0],
+            "https://blog.rust-lang.org/y"
+        );
+        for s in [
+            "https://notnasa.gov/a",
+            "https://nasa.gov.other.test/",
+            "https://u:p@nasa.gov/",
+            "javascript:alert(1)",
+            "http://nasa.gov/",
         ] {
-            assert!(destination(url).is_none())
+            assert!(destination(s, "nasa.gov").is_none())
         }
-        assert_eq!(parse("<form id='anomaly-modal'>").unwrap_err(), "limited");
-        assert_eq!(parse("unexpected response").unwrap_err(), "unavailable");
-        assert!(parse("No results found").unwrap().is_empty());
+        assert!(publishers(|_| false).is_empty());
+        assert!(SOURCES
+            .iter()
+            .all(|(s, _, _)| s.starts_with("https://") && !s.contains('?')));
     }
-    #[test]
-    fn incognito_carries_protected_engine_only() {
-        for name in [settings::PRIVATE_WEB, "Lantern Local (Alpha)", "Custom"] {
-            let state = serde_json::json!({"prefs":{"engine":name,"custom":"https://example.org/?q={q}","onlineSuggest":true},"history":["example"]});
-            let private = settings::private_state(&state);
-            assert_eq!(private["prefs"]["engine"] == name, name != "Custom");
-            assert!(!private.to_string().contains("example"));
-            assert_ne!(private["prefs"]["onlineSuggest"], true);
-        }
-    }
-    // Capture the real serialized request behind the production transport on loopback.
-    #[test]
-    fn post_only_query_and_no_profile_headers() {
-        use std::{
-            io::{BufRead, BufReader, Write},
-            net::TcpListener,
-        };
-        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-        let endpoint = format!("http://{}/html/", listener.local_addr().unwrap());
-        let server = std::thread::spawn(move || {
-            let (mut stream, _) = listener.accept().unwrap();
-            stream
-                .set_read_timeout(Some(Duration::from_secs(3)))
-                .unwrap();
-            let mut reader = BufReader::new(&stream);
-            let mut len = 0;
-            let mut headers = String::new();
-            loop {
-                let mut line = String::new();
-                assert!(reader.read_line(&mut line).unwrap() > 0);
-                if line == "\r\n" {
-                    break;
-                }
-                if let Some(size) = line.to_lowercase().strip_prefix("content-length:") {
-                    len = size.trim().parse().unwrap();
-                }
-                headers.push_str(&line.to_lowercase());
-            }
-            let mut body = vec![0; len];
-            reader.read_exact(&mut body).unwrap();
-            write!(stream,"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",PAGE.len(),PAGE).unwrap();
-            (headers, body)
-        });
-        let hits = fetch(client(false), &endpoint, "café & rust").unwrap();
-        let (headers, body) = server.join().unwrap();
-        assert_eq!(hits.len(), 2);
-        assert!(headers.starts_with("post /html/ http/1.1\r\n"));
-        assert!(headers.contains("user-agent: lantern\r\n"));
-        for key in [
-            "cookie:",
-            "authorization:",
-            "referer:",
-            "accept-language:",
-            "origin:",
-            "sec-ch-",
-            "forwarded:",
-        ] {
-            assert!(!headers.contains(key))
-        }
-        assert_eq!(body, b"q=caf%C3%A9+%26+rust");
-    }
-}
-
-/// Optional release smoke test. Sends this public test phrase to the actual provider.
-#[test]
-#[ignore = "Requires public network access and sends a fixed test query"]
-fn live_provider() {
-    let hits =
-        fetch(client(true), ENDPOINT, "Rust programming language").expect("provider unavailable");
-    assert!(!hits.is_empty());
 }

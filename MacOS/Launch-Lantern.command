@@ -13,7 +13,7 @@ if [[ ! -x "$binary" || "${1:-}" == "--rebuild" || "${1:-}" == "--build-only" ]]
         echo 'Install stable Rust from https://rustup.rs/ and run this again.'
         exit 1
     fi
-    echo 'Building Lantern 4.1.0. The first build can take several minutes.'
+    echo 'Building Lantern 4.2.0. The first build can take several minutes.'
     export CARGO_TARGET_DIR="$PWD/../src-tauri/target"
     cargo build --release --locked --manifest-path ../src-tauri/Cargo.toml
     stage="$(mktemp -d "$PWD/.lantern-install.XXXXXXXX")"
@@ -23,7 +23,6 @@ if [[ ! -x "$binary" || "${1:-}" == "--rebuild" || "${1:-}" == "--build-only" ]]
     install -m 755 "$CARGO_TARGET_DIR/release/lantern" "$root/MacOS/Lantern"
     cp mac/Info.plist "$root/"
     cp mac/Lantern.icns "$root/Resources/"
-    cp ../src-tauri/glass/LICENSE-MIT "$root/Resources/rust-glass-MIT.txt"
     cp ../LICENSE.txt "$root/Resources/Lantern Terms.txt"
     plutil -lint "$root/Info.plist"
     codesign --force --sign - "$stage/Lantern.app"

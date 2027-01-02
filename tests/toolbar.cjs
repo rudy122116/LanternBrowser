@@ -46,16 +46,7 @@ const { chromium } = require("playwright-core"),
           ]),
         os,
       );
-      if (process.env.LANTERN_SHELL)
-        assert.equal(
-          await page.evaluate(
-            () =>
-              JSON.parse(
-                document.querySelector("meta[name=lantern-spring]").content,
-              ).length,
-          ),
-          37,
-        );
+      assert.equal(await page.locator("meta[name=lantern-spring]").count(), 0);
       const button = (k) => '#bar [data-tool="' + k + '"]';
       const order = () =>
         page.evaluate(() =>
@@ -151,7 +142,7 @@ const { chromium } = require("playwright-core"),
       await page.click("#doneTools");
       assert(!(await page.isVisible("#arrangeBar")));
       await page.hover(button("back"));
-      await page.waitForSelector("#left.glint");
+      assert.equal(await page.locator("#left.glint").count(), 0);
       if (process.env.PREVIEW)
         await page.screenshot({
           path: "../update/" + os + ".png",
@@ -181,7 +172,7 @@ const { chromium } = require("playwright-core"),
       assert.deepEqual(errors, []);
       console.log(
         os,
-        "drag, keyboard, reset, status, restore, glass, layout checks passed.",
+        "drag, keyboard, reset, status, restore, appearance, layout checks passed.",
       );
       await page.close();
     }

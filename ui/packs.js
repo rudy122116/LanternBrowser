@@ -7,7 +7,7 @@ const LanternPacks = (window.LanternPacks = (() => {
     loaded = new Set(),
     languages = new Map();
   const optional = new Set(__EXTRA_BRANDS__);
-  let drawCoast, report;
+
   function request(name) {
     if (pending.has(name) || loaded.has(name)) return;
     pending.add(name);
@@ -16,11 +16,7 @@ const LanternPacks = (window.LanternPacks = (() => {
   function receive(name, data) {
     if (!pending.delete(name)) return;
     loaded.add(name);
-    if (name === "coast") {
-      drawCoast = data.renderCoast;
-      report = data.updateReport;
-      if (!current.url && safariHomeActive()) start();
-    } else if (name === "catalog") {
+    if (name === "catalog") {
       Object.assign(brands, data);
       if ($("#markFilter")) refreshMark();
       if (!current.url) start();
@@ -46,21 +42,8 @@ const LanternPacks = (window.LanternPacks = (() => {
     request,
     receive,
     languages,
-    coast(cards) {
-      if (drawCoast) return drawCoast(cards);
-      request("coast");
-    },
-    report() {
-      report?.();
-    },
   };
 })());
-function renderCoast(cards) {
-  return LanternPacks.coast(cards);
-}
-function updateReport() {
-  LanternPacks.report();
-}
 function setLocale(choice) {
   const code =
     choice === "auto"

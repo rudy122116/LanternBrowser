@@ -36,7 +36,7 @@ const { chromium } = require("playwright-core"),
                   .toString("base64"),
               )
               .replace("/*RUNTIME*/", () => file("runtime.js"))
-              .replace("/*COAST*/", () => file("coast.js"))
+              .replace("/*WEB*/", () => file("web.js"))
               .replace(
                 "/*SHELL*/",
                 () => file("tabSearch.js") + "\n" + file("shell.js"),

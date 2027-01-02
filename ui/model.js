@@ -1,8 +1,7 @@
 "use strict";
-const LOCAL_ENGINE = "Lantern Local (Alpha)";
 const WEB_ENGINE = "Lantern Private Web (Alpha)";
 function lanternSearch(name) {
-    return name === LOCAL_ENGINE || name === WEB_ENGINE;
+    return name === WEB_ENGINE;
 }
 const engines = {
     DuckDuckGo: "https://duckduckgo.com/?q=",
@@ -24,15 +23,6 @@ const defaults = {
     liteExempt: "",
     devicePrivacy: false,
     fingerprint: "Balanced",
-    glassBounce: 58,
-    glassType: true,
-    liquidGlass: false,
-    edgeLight: 54,
-    reduceGlass: false,
-    safariHome: true,
-    safariWallpaper: false,
-    safariSites: "Automatic",
-    safariWidgets: false,
     homeStyle: "Lantern",
     rotateArt: "Fixed",
     widgetPositions: "",
@@ -65,7 +55,7 @@ const defaults = {
     tabSize: 13,
     titleWeight: 600,
     letterSpace: -1,
-    radius: 17,
+    radius: 11,
     highContrast: false,
     solid: false,
     customAccent: false,
@@ -81,7 +71,7 @@ const defaults = {
     dateVisible: true,
     dateStyle: "Long",
     searchShape: "Rounded",
-    skyStyle: "Halo",
+    skyStyle: "Flat",
     showSets: true,
     noteLines: 3,
     guardNames: true,
@@ -106,6 +96,7 @@ const defaults = {
     disableJs: false,
     checkAtStartup: true,
     engine: "DuckDuckGo",
+    indexRefresh: true,
     custom: "https://www.ecosia.org/search?q={q}",
     home: "",
     downloads: "",
@@ -164,8 +155,6 @@ const defaults = {
     accent: "Honey",
     density: "Comfortable",
     toolbarOrder: "",
-    glassLens: 60,
-    glassLight: true,
     toolbarStyle: "Outline",
     showHome: true,
     showMoon: true,

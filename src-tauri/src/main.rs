@@ -44,7 +44,7 @@ enum Msg {
     Library(Result<V>),
     Chrome(String),
     Suggestions(u64, Vec<String>),
-    WebAnswer(u64, private_web::Answer),
+    IndexUpdate(Box<V>, bool),
     #[cfg(not(windows))]
     Panel(u64, String),
     Page(u64, V),
@@ -928,13 +928,13 @@ impl App {
             }
             #[cfg(not(windows))]
             Msg::Panel(instance, text) => self.panel_message(instance, &text)?,
-            Msg::WebAnswer(id, answer) => {
-                self.web_search.finish();
-                if self.policy.borrow().prefs["engine"] == settings::PRIVATE_WEB {
-                    match answer {
-                        Ok(hits) => self.emit(json!(["webAnswer", id, hits]))?,
-                        Err(reason) => self.emit(json!(["webAnswer", id, [], reason]))?,
-                    }
+            Msg::IndexUpdate(value, finished) => {
+                if finished {
+                    self.web_search.finish();
+                }
+                let prefs = &self.policy.borrow().prefs;
+                if prefs["engine"] == settings::PRIVATE_WEB && !self.private {
+                    self.emit(json!(["indexUpdate", value, finished]))?;
                 }
             }
             Msg::Suggestions(id, items) => {
@@ -1001,18 +1001,19 @@ impl App {
                             self.emit(json!(["update", "error", "Check for updates again."]))?;
                         }
                     }
-                    "privateWeb" => {
+                    "webIndex" if !self.private && self.session.app.is_none() => {
                         let policy = self.policy.borrow();
-                        let result = if policy.prefs["engine"] != settings::PRIVATE_WEB
-                            || policy.restricted(private_web::HOST)
-                        {
-                            Err("disabled")
-                        } else {
-                            self.web_search
-                                .submit(&self.proxy, id, a[2].as_str().unwrap_or(""))
-                        };
-                        if let Err(reason) = result {
-                            self.emit(json!(["webAnswer", id, [], reason]))?;
+                        if policy.prefs["engine"] == settings::PRIVATE_WEB {
+                            let force = a[1] == "refresh";
+                            let auto = policy.prefs["indexRefresh"] == true;
+                            let allowed = private_web::publishers(|h| !policy.restricted(h));
+                            if self
+                                .web_search
+                                .load(&self.proxy, &self.root, allowed, force, auto)
+                                .is_err()
+                            {
+                                self.emit(json!(["indexUpdate",{"error":true},true]))?;
+                            }
                         }
                     }
                     "suggest" if !self.private => {

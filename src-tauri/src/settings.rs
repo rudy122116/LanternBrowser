@@ -432,14 +432,7 @@ pub fn private_state(state: &Value) -> Value {
         "uiLanguage",
         "accent",
         "themeAccent",
-        "liquidGlass",
-        "glassLens",
-        "glassLight",
         "toolbarOrder",
-        "glassBounce",
-        "glassType",
-        "edgeLight",
-        "reduceGlass",
         "animations",
         "motionSpeed",
         "density",
@@ -481,7 +474,7 @@ pub fn private_state(state: &Value) -> Value {
     }
     // Carry only the built-in privacy choices, never custom URLs or profile data.
     if protected_engine(&state["prefs"]) {
-        prefs["engine"] = state["prefs"]["engine"].clone();
+        prefs["engine"] = PRIVATE_WEB.into();
     }
     if state["prefs"]["fingerprint"] == "Strict" {
         prefs["fingerprint"] = "Strict".into();

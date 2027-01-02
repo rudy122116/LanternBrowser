@@ -18,7 +18,6 @@ app="$stage/Lantern.app"
 mkdir -p "$app/Contents/"{MacOS,Resources}
 cp MacOS/mac/Info.plist "$app/Contents/"
 cp MacOS/mac/Lantern.icns "$app/Contents/Resources/"
-cp src-tauri/glass/LICENSE-MIT "$app/Contents/Resources/rust-glass-MIT.txt"
 cp LICENSE.txt "$app/Contents/Resources/Lantern Terms.txt"
 exe="$app/Contents/MacOS/Lantern"
 lipo -create "$CARGO_TARGET_DIR"/{aarch64,x86_64}-apple-darwin/release/lantern -output "$exe"

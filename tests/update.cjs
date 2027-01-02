@@ -35,7 +35,7 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
             fs.readFileSync("ui/art/Haven-small.jpg").toString("base64"),
           )
           .replace("/*RUNTIME*/", () => file("runtime.js"))
-          .replace("/*COAST*/", () => file("coast.js"))
+          .replace("/*WEB*/", () => file("web.js"))
           .replace(
             "/*SHELL*/",
             () => file("tabSearch.js") + "\n" + file("shell.js"),
@@ -115,7 +115,6 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
       "Orbit",
     ]) {
       await page.evaluate((m) => {
-        p.safariHome = false;
         setDesign(m);
         draw();
       }, mode);
@@ -161,8 +160,8 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
     );
     await page.evaluate(() => {
       act("start");
-      p.theme = "Safari";
-      p.safariHome = true;
+      p.theme = "Graphite";
+
       theme();
       draw();
     });

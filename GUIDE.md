@@ -1,34 +1,20 @@
-# Lantern 4.1.0
+# Lantern 4.2.0
 
 A desktop browser by **Rudy12**. Lantern uses Rust, Tao and Wry with a local HTML, TypeScript, JavaScript and CSS interface. Windows uses WebView2 and macOS uses WebKit.
 
-## 4.1.0 · Private Web search
+## 4.2.0 · Independent Private Web
 
-Choose **Settings → Search → Search engine → Lantern Private Web (Alpha)** to search online. Existing providers and the offline Lantern Local engine keep their previous behavior. Type in the address bar or Start Page, then press Enter. Clicking a web result opens a new tab. Direct addresses still navigate normally.
+Choose **Settings → Search → Search engine → Lantern Private Web (Alpha)**. Search from the address bar or Start Page. The full tab shows the result count, categories, index status and a field for refining the search. Try `rust programming`, `site:nasa.gov mars` or `"solar system" -universe`. Open a result to visit its website. Use Start Page to clear the results.
 
-Lantern sends the submitted words via an HTTPS POST to DuckDuckGo's non-JavaScript search service. The provider can see the words, your connection's IP address, request timing and standard connection details including a shared Lantern user agent. Avoid putting private information in your query. See the [provider's privacy policy](https://duckduckgo.com/privacy).
+Lantern builds its own small web index from 155 bundled links plus up to 80 headlines and excerpts from each of ten public feeds. It ranks titles, domains, categories and descriptions on your computer. Exact phrases, prefix matching, common typos, accents and a few English and Polish synonyms are supported. Coverage is limited. Missing pages or recent events may yield no matches. Lantern does not ask a third-party search engine to fill gaps.
 
-The search client uses no WebView cookies, saved accounts, custom user agent, language setting, referrer, bookmark data or browsing history. While you type, suggestions come from the device. Remote completions and search shortcuts are disabled. Lantern extracts up to 12 web results as plain text and does not load their sites or images until you choose a link. Terms and result snippets stay out of Lantern's search log and restored session. Sites you visit after a search use normal cookies and history settings, or the private window's separate browsing session.
+**What leaves your computer.** Queries remain in the open tab. Private Web skips remote suggestions, search shortcuts and query history. When selected, the daily refresh and the manual Refresh index button request a fixed set of public feeds over HTTPS, independently of what you type. Publishers see the connection’s IP address and the generic feed reader user agent. Expand About updates for the publisher list. Opening a result makes an ordinary website connection. Your other browser features, including update checks and wallpapers, retain their own network settings.
 
-If the service limits requests, goes offline or changes its page format, Lantern shows an error without resending the search to another provider. Choose **Lantern Local (Alpha)** for offline lookups without transmitting a query. Both Lantern engine selections carry into private windows.
+Turn **Refresh Lantern’s web index daily** off for manual updates only. Public headlines are cached in the profile’s `public-index-v1.json`. Unavailable sources retain their previous entries. Incognito windows and site apps use only the bundled links. Former Lantern Local users move to Private Web with auto-refresh off. Other provider choices are preserved, including DuckDuckGo as a separate option.
 
-The release was tested with a loopback HTTP fixture and offline UI tests. Live provider access was unavailable in the build environment. The optional smoke test sends a fixed public test phrase and requires a network connection.
+The theme picker now offers 32 refreshed palettes with flatter controls and quieter dividers. Saved Safari theme selections switch to Graphite. Liquid Glass and its animation code are removed. Standard blur, opacity, solid surfaces, accessibility options and toolbar customization remain available.
 
-```sh
-cargo test --manifest-path src-tauri/Cargo.toml private_web::live_provider -- --ignored
-```
-
-## 4.0.0 · Browser design
-
-The document title now sits above a wider address field, with window controls on their own row. Separate, Compact and Vertical tabs are still available. All 33 palettes keep their names and System follows your OS. To see the new mountain illustration, use the Lantern layout, Mist wallpaper and Halo finish. Flat removes the illustration. The browser continues to use WebView2 or WebKit.
-
-## Lantern Local (Alpha)
-
-Choose **Settings → Search → Search engine → Lantern Local (Alpha)**. Type a title or a few keywords in either search bar and press Enter. Try **rust** for an offline example. Use the filters to narrow results to open tabs, bookmarks, Save for Later, recorded history or a directory of 12 sites. In private windows only private tabs and the directory are available.
-
-Matching uses titles, addresses and directory keywords. It ignores case and common accents. Open tabs take precedence for duplicate addresses. Each view shows up to 50 results. Refine the query to narrow the list. There is no live web crawl or full-page text index.
-
-Local keeps queries in the open tab, skips online completions and search shortcuts such as !g, and does not add terms to previous searches. Direct addresses still navigate normally. Opening a result contacts the site and follows your usual browsing history preferences. Choose your usual provider again for web search.
+The automated tests use feed fixtures and offline browser sessions. Live feed availability and native desktop installation still need testing.
 
 ## 3.10.0 · Profiles and site apps
 
@@ -46,7 +32,7 @@ Building this version requires Rust 1.89 or later for profile file locking. The 
 
 ## 3.9.3 · Setup recovery and in-app updates
 
-Close all Lantern windows, including private windows, and run the 4.1.0 installer once. If a previous setup failed, exit it first. On Windows, Setup waits for locked browser files, recovers missing binaries from previous backups and offers Retry with a filename. It does not force other processes to quit. The terms screen and normal OS warnings remain.
+Close all Lantern windows, including private windows, and run the 4.2.0 installer once. If a previous setup failed, exit it first. On Windows, Setup waits for locked browser files, recovers missing binaries from previous backups and offers Retry with a filename. It does not force other processes to quit. The terms screen and normal OS warnings remain.
 
 For later releases, go to **Settings → About Lantern**. Startup checks are on by default for new profiles. Existing preferences are preserved. Save any unsaved forms, finish downloads and choose **Update & close**. Lantern downloads to a new temporary directory and checks the file size and SHA-256 against the [stable manifest](https://github.com/rudy122116/LanternBrowser/blob/main/updates/stable.json) before opening Setup on Windows or the disk image on macOS. If the launcher reports failure Lantern stays open. On success, Lantern closes and the temporary files remain available to the OS installer. Finish Setup or drag the Mac app into Applications. Other open Lantern processes may need to be closed separately.
 
@@ -85,7 +71,7 @@ Downloads opens directly beneath its toolbar button. The search dropdown tracks 
 Open **Settings → Search**. These options work in the address bar and the optional Start Page search field.
 
 - **Search suggestions** starts on. It matches open tabs and bookmarks locally. Choose an open tab to switch to it. When nothing matches, the search row shows the engine that will receive your query.
-- **Online suggestions** starts off. If you also enable search suggestions, Lantern sends eligible partial searches to DuckDuckGo after a 220 ms pause, even if your chosen search engine is different. DuckDuckGo can see the text sent and your IP address. Leave this off for sensitive searches. Only short phrases containing letters, digits, spaces, apostrophes or hyphens qualify. The service can be unavailable. Local matches and normal search still work.
+- **Online suggestions** starts off. If you also enable search suggestions, Lantern sends eligible partial searches to DuckDuckGo after a 220 ms pause, when using an external provider. DuckDuckGo can see the text sent and your IP address. Leave this off for sensitive searches. Only short phrases containing letters, digits, spaces, apostrophes or hyphens qualify. The service can be unavailable. Local matches and normal search still work.
 - **Show previous searches** starts off and works independently of live suggestions. With history enabled, it saves up to 20 distinct submitted searches locally, beginning when you turn it on. It does not import old visits. Focus the address bar to see recent searches or type to narrow them down. Use the × beside one to forget it. Turning the switch off clears this list. Previous searches and online suggestions are unavailable in private windows.
 
 Use ↑ and ↓ to choose an entry, Enter to open it and Esc to dismiss. With nothing selected, Enter submits what you typed. **To hide the whole dropdown**, switch off Search suggestions and Show previous searches. The separate history and session features can still retain search results as visited URLs. Clearing the search list alone does not remove those URLs.
@@ -104,32 +90,26 @@ Drag a button onto another button. Inside one group, this reorders the buttons. 
 
 Right-click the toolbar or open **Settings → Icons & Toolbar → Customize toolbar** for arrangement mode. Choose two buttons to move one onto the other, or focus a button and press the left or right arrow. **Restore default** brings back the original order. Press Escape or Done to leave. Changes save immediately in a normal window. An incognito window inherits the normal layout and keeps changes only for its lifetime.
 
-## Liquid Glass
-
-Open **Settings → Display & Glass**. Enable **Liquid Glass** and press the sample. **Lens depth** changes the width of the curved edge. **Follow pointer** moves a reflection under the pointer. **Edge highlights**, **Spring strength** and **Liquid lettering** adjust the remaining effects. Solid surfaces disable glass. Reduced motion disables movement, and reduced transparency disables interactive reflections.
-
-Lantern uses the scalar spring from [rust-glass 0.5.1](https://github.com/MasterKPG/rust-glass/tree/9498b9bfe447c5d309d02ef08ca48fe99c85915c). The vendored code and MIT license are in `src-tauri/glass/`. Rust samples the press and release motion at build time and adapts the shader’s quarter-circle bevel to CSS gradient stops. The shell interpolates the motion with Web Animations. Highlights update at most once per frame on pointer movement. The application uses its existing WebView compositor. This approximation does not perform the upstream GPU renderer’s per-pixel background refraction.
-
 ## Installing on macOS
 
-Use the separate `Lantern-4.1.0-universal.dmg` on macOS 12 or later. Open the image in Finder, drag Lantern into Applications, eject the disk image and launch Lantern from Applications. It contains both arm64 and x86_64 code. No developer tools are needed to copy the app.
+Use the separate `Lantern-4.2.0-universal.dmg` on macOS 12 or later. Open the image in Finder, drag Lantern into Applications, eject the disk image and launch Lantern from Applications. It contains both arm64 and x86_64 code. No developer tools are needed to copy the app.
 
 This is an ad hoc signed development build. It has no Developer ID identity or Apple notarization. Gatekeeper may block opening it. For additional information, see [Apple’s guidance for downloaded apps](https://support.apple.com/en-us/102445). A local build from the supplied source is another option.
 
 DMG SHA-256
 
 ```text
-c57e85e04899bc224da13f7fdd439cf8ebc34f51f4fedd45c5731a7495ba7170
+84ea766a9f1723ebbc64f1f6f302dba9c17719fe747dc4680c3bd06923dbf577
 ```
 
 ## Installing on Windows
 
-Close all Lantern windows before updating. For Windows x64, run `Lantern-Setup-4.1.0-x64.exe`, read the terms to the end and check the agreement box. Setup adds Start menu shortcuts under your Windows account and keeps the existing profile. The installer is unsigned. It checks for [Microsoft WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and does not change the default browser. A source build is optional.
+Close all Lantern windows before updating. For Windows x64, run `Lantern-Setup-4.2.0-x64.exe`, read the terms to the end and check the agreement box. Setup adds Start menu shortcuts under your Windows account and keeps the existing profile. The installer is unsigned. It checks for [Microsoft WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) and does not change the default browser. A source build is optional.
 
 Installer SHA-256
 
 ```text
-851a2fe898702c9d1430bbe5f3dc5c447cfe6827e03e214e357e3cef7d8f7d40
+29023efa8d6f153ac618cdc28fcdce4feb1d4f04a4ae5715d1f07d28488e7650
 ```
 
 ## Windows startup repair carried over from 3.6.1
@@ -188,7 +168,7 @@ The script compiles both targets, joins them with lipo, applies an ad hoc signat
 
 - A startup worker reads the local profile, prepares the rules, and checks for a local wallpaper. The shell can appear while that work runs. Navigation and profile writes wait for initialization. If reading the profile fails, the original state file is left intact.
 - A per-profile binary index covers the active rules. A SHA-256 key incorporates all three bundled lists, build version, OS, filter options, custom rules and downloaded data. A stale, damaged or oversized index falls back to recompilation. An incognito window never writes the index. WebKit has a separate platform rule compilation step.
-- Brand icons beyond the basic set, the Safari layout and non-English dictionaries load on demand. The privacy and content scripts run at document start in website views, outside the shell. Local release assets are bundled and minified with esbuild.
+- Brand icons beyond the basic set and non-English dictionaries load on demand. The privacy and content scripts run at document start in website views, outside the shell. Local release assets are bundled and minified with esbuild.
 - The Haven preview loads first. Depending on the viewport and screen density, a worker supplies medium or full WebP art. The original JPEG is kept as source artwork.
 - History, favorites and the reading list render a moving window of rows. Search bursts, scroll, resize and slider updates are coalesced. The writer merges saves with individual visits and sends explicit resets when history is cleared. Windows transfer messages omit repeated names and unchanged counters.
 - New profiles unload eligible background pages after 15 minutes. Existing preferences are respected. Pinned pages, the visible split pair, detected edits, active media and sites in Always awake are protected. Unloading pauses during tracked downloads. A discarded tab reloads its URL on selection and can lose transient page state. Change these options under Performance.
@@ -209,7 +189,7 @@ See [BENCHMARKS.md](BENCHMARKS.md) for the 3.6.0 measurements, reproduction step
 1. Test a new profile, then upgrade a profile with saved tabs, custom filters and a local wallpaper. Confirm first launch, relaunch, maximize, minimize, restore and scaling changes.
 2. Test the Windows installer with and without WebView2. Check the scroll gate, Start menu, shortcuts and uninstall. On macOS, check the Dock, traffic lights, menu bar and app rebuild.
 3. Play media, edit a form and pin a tab. Check that eligible idle tabs unload and protected tabs remain available. Test download progress, cancel, complete and reopen with a known safe file.
-4. Test history search, deletion, reset and restart. Try a non-English UI, switch to Safari, open the icon picker and test private browsing with an isolated profile.
+4. Test history search, deletion, reset and restart. Try a non-English UI, switch to Graphite, open the icon picker and test private browsing with an isolated profile.
 
 ## How to use it
 
@@ -235,7 +215,7 @@ Change shortcuts under Advanced & Keys. The moon controls website colors indepen
 
 1. main.rs embeds the HTML, CSS and scripts at compile time. Only the local shell receives the Chrome message handler. Remote tabs have a separate message path with a per-view random prefix. Rust checks active tab identity for user actions and verifies reported tracker domains. The browser reads the page address from the native view and uses navigation events for same-document changes.
 2. window.rs uses a native title bar and sidebar vibrancy material on macOS, keeps an opaque backing surface on Windows, and uses a GtkFixed container on Linux. The active view and its optional split partner are visible. Settings and menus temporarily hide the website layer so it cannot cover shell controls. Sidebar and tab bar changes resize the view.
-3. ui/shell.js renders chrome, tabs, Start Page and Settings. ui/runtime.js handles page unloading and display controls. ui/coast.js renders the Safari theme. ui/home.js manages layouts, named setups, gallery artwork, widget logic and the filter checker. frontend/model.ts defines preferences, address parsing, search and translation. ui/content.js handles page shortcuts, the context menu, dynamic color changes, cosmetic selectors and request hooks. Native dark declarations take precedence. Cross-origin stylesheets, closed shadow roots and restrictive page policies can limit these changes.
+3. ui/shell.js renders chrome, tabs, Start Page and Settings. ui/runtime.js handles page unloading and display controls. ui/web.js indexes public pages and renders full-tab results. ui/home.js manages layouts, named setups, gallery artwork, widget logic and the filter checker. frontend/model.ts defines preferences, address parsing, search and translation. ui/content.js handles page shortcuts, the context menu, dynamic color changes, cosmetic selectors and request hooks. Native dark declarations take precedence. Cross-origin stylesheets, closed shadow roots and restrictive page policies can limit these changes.
 4. settings.rs writes JSON through temporary files in the OS configuration directory returned by ProjectDirs for org/Lantern/Lantern. The state file contains preferences, bookmarks, a configurable 10–1,000 visits, counters, seven days of aggregate block counts, widget data, Home setups and optional session URLs. Uploaded backgrounds use wallpaper.json. filters.json caches the downloaded lists. Website data uses the engine's storage facilities. Tabs share a browser profile, cookies and site storage. Separate views do not guarantee separate OS processes.
 5. The local rule parser accepts domain anchors such as `||example.org^`, exception anchors such as `@@||cdn.example.org^`, plain hostnames, single-host hosts-file entries, literal path prefixes such as `||site.example/ads/`, generic cosmetic rules such as `##.ad-container`, site-specific selectors such as `news.example##.sponsor` and matching hiding exceptions such as `news.example#@#.sponsor`. Unsupported syntax is skipped. This includes wildcards, regular expressions, rule options, scriptlets and complex selectors. This is a subset of EasyList syntax. The parser caps each hostname set at 160,000, path lines at 20,000 and selector lines at 12,000. Only subscribe to lists you trust. Custom text lists must use direct HTTPS URLs, no redirects and a combined size under 12 MB. Lists refresh at startup and when edited. Strict adds analytics hosts that may affect sites.
 6. WebKit compiles URL rules asynchronously through WKContentRuleListStore or WebKitUserContentFilterStore. WebKit output includes up to 40,000 hosts per action and 5,000 path rules. If compilation fails, Lantern keeps the previous compiled rules where available. Changes can leave a brief interval before compilation completes. WebView2 handles resource requests directly. The Rust navigation check and page hooks supplement these filters. Windows checks the WebView2 user gesture flag. WebKit requires a user gesture through its preferences. Unclaimed target=_blank links can still create tabs.

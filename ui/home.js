@@ -3,7 +3,7 @@
 const layouts = {
   Lantern: "Classic dashboard",
   Sprint: "GX-inspired speed dial",
-  Vista: "Safari-inspired favorites",
+  Vista: "Wide favorites",
   Orbit: "Chrome-inspired search",
   Studio: "Work desk",
   Still: "Minimal clock",
@@ -125,7 +125,7 @@ let hasLocal = false,
   localPending = false;
 function paintWall() {
   const root = document.documentElement,
-    key = safariHomeActive() && !p.safariWallpaper ? "Mist" : effectiveWall();
+    key = effectiveWall();
   root.dataset.home = p.homeStyle;
   root.dataset.art = key;
   let img = "";
@@ -272,7 +272,6 @@ function useSetup(i) {
 
 function setDesign(name) {
   if (!Object.hasOwn(layouts, name)) return;
-  if (safariHomeActive()) p.safariHome = false;
   p.homeStyle = name;
   expanded = false;
   save();

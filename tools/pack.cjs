@@ -49,18 +49,7 @@ for (const [id, b] of Object.entries(all))
     ? base
     : extra)[id] = b;
 chunk("catalog", JSON.stringify(extra));
-let coast = read("coast.js"),
-  a = coast.indexOf("// Session-only"),
-  b = coast.indexOf("function reportValues");
-if (a < 0 || b < a) throw Error("Check coast split");
-chunk(
-  "coast",
-  "(()=>{" +
-    coast.slice(0, a) +
-    coast.slice(b) +
-    ";return {renderCoast,updateReport}})()",
-);
-const stats = coast.slice(a, b);
+const stats = read("web.js");
 let rt = read("runtime.js"),
   lang = rt.indexOf("const locales ="),
   end = rt.indexOf("const localeKeys =");

@@ -67,13 +67,11 @@ const read = (name) => fs.readFileSync("ui/packed/" + name, "utf8");
     await page.evaluate(() => {
       p.uiLanguage = "en";
       localizeChrome();
-      p.theme = "Safari";
-      p.safariHome = true;
+      p.theme = "Graphite";
       theme();
       draw();
     });
-    await load("coast");
-    assert.equal(await page.locator(".coastTile").count(), 12);
+    assert.equal((await page.locator("#start .tile").count()) > 0, true);
     await page.evaluate(() => {
       db.history = Array.from({ length: 1000 }, (_, i) => ({
         title: "Page " + i,

@@ -1,5 +1,12 @@
 # Lantern release notes
 
+## 4.2.0 · Independent Private Web and simpler themes
+
+- Replace the Private Web provider with a Lantern-built index. Keep queries on the device and update entries from a limited set of publisher feeds. Migrate Local to Private Web with automatic refresh off.
+- Use the whole tab for results, category filters, quoted phrases, exclusions, typo matching and site filters.
+- Refresh the 32 remaining themes and simplify the toolbar, panels, widgets and settings. Retire Safari and Liquid Glass.
+- [Downloads and checksums](downloads/4.2.0)
+
 ## 4.1.0 · Private Web search
 
 - Add opt-in web results through a dedicated cookie-free Rust client. Search only on submission and display text results inside Lantern.

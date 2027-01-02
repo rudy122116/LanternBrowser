@@ -9,13 +9,13 @@ Lantern pairs a customizable toolbar and start page with the web engine already 
 
 ## Downloads
 
-**Version 4.1.0** · [Verify SHA-256 checksums](downloads/4.1.0/SHA256SUMS.txt)
+**Version 4.2.0** · [Verify SHA-256 checksums](downloads/4.2.0/SHA256SUMS.txt)
 
 | Platform | Download | Installation |
 | --- | --- | --- |
-| Windows x64 | [Windows installer (.exe)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/4.1.0/Lantern-Setup-4.1.0-x64.exe) | Close Lantern, run Setup, then launch from Start. Requires [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). |
-| macOS 12+ · Apple silicon and Intel | [Universal disk image (.dmg)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/4.1.0/Lantern-4.1.0-universal.dmg) | Open the image, drag Lantern into Applications, then eject the image. |
-| Source | [Source archive (.zip)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/4.1.0/Lantern-4.1.0.zip) | Extract the archive and follow the [build guide](GUIDE.md#building-from-the-archive). |
+| Windows x64 | [Windows installer (.exe)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/4.2.0/Lantern-Setup-4.2.0-x64.exe) | Close Lantern, run Setup, then launch from Start. Requires [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). |
+| macOS 12+ · Apple silicon and Intel | [Universal disk image (.dmg)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/4.2.0/Lantern-4.2.0-universal.dmg) | Open the image, drag Lantern into Applications, then eject the image. |
+| Source | [Source archive (.zip)](https://github.com/rudy122116/LanternBrowser/raw/refs/heads/main/downloads/4.2.0/Lantern-4.2.0.zip) | Extract the archive and follow the [build guide](GUIDE.md#building-from-the-archive). |
 
 > **Development builds.** The Windows installer is unsigned. The Mac app is ad hoc signed and has no Apple notarization. Both packages were cross-built on Linux and checked for integrity. Native installation and real provider sign-in still need testing.
 
@@ -25,19 +25,11 @@ Close other profiles and site apps before updating. In 3.9.3 or later, choose **
 
 **Settings → Security → Disable website JavaScript** reloads open sites and resets their back history. Save your work first.
 
-## New in 4.1.0
+## New in 4.2.0
 
-- Choose **Settings → Search → Search engine → Lantern Private Web (Alpha)** for online results. DuckDuckGo receives submitted queries and can see the connection’s IP address. Lantern keeps drafts, profile details, cookies and browsing history out of the request.
-- **Lantern Local (Alpha)** stays offline. The update preserves your chosen provider.
-- [Search privacy, limitations and testing](GUIDE.md#410--private-web-search)
-
-## New in 4.0.0
-
-- A Servo-inspired title strip frames the active page above a wider address field and a compact tab shelf. All 33 theme palettes have been refreshed. Existing themes, toolbar arrangements and settings keep their saved names.
-- Choose **Settings → Search → Search engine → Lantern Local (Alpha)** to find open tabs, bookmarks, saved pages, history and a small built-in directory offline. The alpha has no live web index. It skips online suggestions, remote search shortcuts and query history.
-- [How to use local search](GUIDE.md#lantern-local-alpha)
-
-![Lantern 4.0.0 Start Page with the Light theme and Lantern Local selected](docs/Lantern-4.0.0.png)
+- Choose **Settings → Search → Search engine → Lantern Private Web (Alpha)** for independent, full-tab results. Try `rust programming` or `site:nasa.gov mars`.
+- Lantern ranks 155 bundled links and articles from ten public feeds on your device. Coverage is limited. No search terms go to a search provider. Feed refreshes reveal the connection’s IP address to publishers. [How indexing and privacy work](GUIDE.md#420--independent-private-web)
+- The browser has a flatter toolbar, lighter dividers and 32 refreshed palettes. Former Safari selections move to Graphite. Liquid Glass has been removed.
 
 ## New in 3.10.0
 
@@ -49,8 +41,8 @@ See [the setup guide](GUIDE.md#3100--profiles-and-site-apps) for limitations. Na
 
 ## Everyday browsing
 
-- **Make it yours.** Drag toolbar controls, switch between compact, separate and vertical tabs, and arrange start page widgets. Liquid Glass and reduced motion are optional.
-- **Find a page.** Search open tabs and bookmarks from the address bar. In Settings → Search, you can separately enable recent searches and online suggestions. Online suggestions send partial queries to DuckDuckGo.
+- **Make it yours.** Drag toolbar controls, switch between compact, separate and vertical tabs, and arrange start page widgets. Adjust opacity or enable solid surfaces and reduced motion.
+- **Find a page.** Search open tabs and bookmarks from the address bar. In Settings → Search, you can separately enable recent searches and online suggestions. Online suggestions send partial queries to DuckDuckGo for external engines. Private Web disables them.
 - **Manage downloads.** Open the floating card with Ctrl+J or ⌘J. Windows also shows transfer speed, progress and remaining time.
 - **Control site behavior.** Use the built-in filter lists, edit site exceptions and start a private window with a separate browsing session. Read the [privacy limits](GUIDE.md#privacy-and-platform-limits) before relying on these protections.
 

@@ -35,7 +35,7 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
             fs.readFileSync("ui/art/Haven-small.jpg").toString("base64"),
           )
           .replace("/*RUNTIME*/", () => file("runtime.js"))
-          .replace("/*COAST*/", () => file("coast.js"))
+          .replace("/*WEB*/", () => file("web.js"))
           .replace(
             "/*SHELL*/",
             () => file("tabSearch.js") + "\n" + file("shell.js"),
@@ -423,124 +423,59 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
     assert(await lab.isVisible("#transferEmpty"));
     await lab.keyboard.press("Escape");
     await lab.close();
-    const coast = await browser.newPage({
+    const surface = await browser.newPage({
       viewport: { width: 1920, height: 1080 },
     });
-    coast.setDefaultTimeout(4000);
-    await coast.context().setOffline(true);
-    coast.on("pageerror", (err) => {
+    surface.setDefaultTimeout(4000);
+    await surface.context().setOffline(true);
+    surface.on("pageerror", (err) => {
       errors.push(err.message);
       console.error(err.message);
     });
-    await coast.evaluate(() => {
+    await surface.evaluate(() => {
       window.msg = [];
       window.ipc = { postMessage: (s) => msg.push(JSON.parse(s)) };
     });
-    await loadShell(coast);
-    await coast.evaluate(() => {
+    await loadShell(surface);
+    await surface.evaluate(() => {
       receive(["init", {}, "windows", { hasLocal: true }]);
       settings(13);
     });
-    await coast.click('[data-act="safariTheme"]');
-    await coast.waitForTimeout(240);
     assert.deepEqual(
-      await coast.evaluate(() => [
-        p.theme,
-        document.querySelectorAll(".coastTile").length,
-        msg.filter((m) => m[0] === "present").length,
-        document.querySelector("#tabs").offsetHeight,
+      await surface.evaluate(() => [
+        Object.keys(palettes).length,
+        validPrefs({
+          theme: "Safari",
+          engine: "Lantern Local (Alpha)",
+          liquidGlass: true,
+        }).theme,
+        "liquidGlass" in p,
+        !!$("#gallery"),
       ]),
-      ["Safari", 12, 1, 0],
+      [32, "Graphite", false, true],
     );
-    assert.equal(await coast.locator("#coastStats .coastStat").count(), 3);
-    await coast.evaluate(() => {
+    await surface.evaluate(() => {
       recentlyClosed = initial.map((b) => ({ ...b }));
+      p.closed = true;
       reportHit({ url: "https://example.com/" }, "ads.example", 7);
-      start();
+      settings(2);
     });
-    if (process.env.PREVIEW)
-      await coast.screenshot({ path: "../Safari11.png" });
-    await coast.click("#gallery");
-    await coast.click('[data-cat="20"]');
-    await coast.click('[data-pref="liquidGlass"]');
-    assert.equal(
-      await coast.evaluate(() =>
-        document.documentElement.classList.contains("liquid"),
-      ),
-      true,
-    );
-    await coast.waitForTimeout(220);
-    if (process.env.PREVIEW)
-      await coast.screenshot({ path: "../Display11.png" });
-    // Wait for the preview triggered by the setting to finish before
-    // measuring an independent burst, even on a busy compositor.
-    const waitForStillPreview = () =>
-      coast.waitForFunction(
-        () =>
-          !document
-            .querySelector(".glassSample")
-            .getAnimations({ subtree: true }).length,
-      );
-    await waitForStillPreview();
-    await coast.evaluate(() => glassMotion.reset());
-    const press = () =>
-      coast.evaluate(() => {
-        const sample = document.querySelector(".glassSample");
-        for (let i = 0; i < 20; i++)
-          sample.dispatchEvent(
-            new PointerEvent("pointerdown", { bubbles: true, isPrimary: true }),
-          );
-        return [
-          sample.getAnimations().length,
-          sample.querySelector("strong").getAnimations().length,
-        ];
-      });
-    assert.deepEqual(await press(), [1, 2]);
-    await waitForStillPreview();
-    assert.equal(
-      await coast.evaluate(
-        () =>
-          document
-            .querySelector(".glassSample")
-            .getAnimations({ subtree: true }).length,
-      ),
-      0,
-    );
-    await coast.emulateMedia({ reducedMotion: "reduce" });
-    assert.deepEqual(await press(), [0, 0]);
-    await coast.emulateMedia({ reducedMotion: "no-preference" });
-    await coast.evaluate(() => {
-      p.glassType = false;
-      theme();
-    });
-    assert.deepEqual(await press(), [1, 0]);
-    await coast.evaluate(() => {
-      p.glassType = true;
-      glassMotion.reset();
-      theme();
-    });
-    await coast.click('[data-pref="reduceGlass"]');
-    assert.equal(
-      await coast.evaluate(
-        () => getComputedStyle(document.querySelector("header")).backdropFilter,
-      ),
-      "none",
-    );
-    await coast.click('[data-pref="reduceGlass"]');
-    await coast.click('[data-cat="13"]');
-    await coast.click('[data-pref="safariWallpaper"]');
-    await coast.evaluate((pic) => {
+    assert.equal(await surface.locator("#reportStats .reportStat").count(), 3);
+    await surface.evaluate(() => settings(20));
+    assert.equal(await surface.locator('[data-pref="liquidGlass"]').count(), 0);
+    assert.ok(await surface.isVisible('[data-pref="blur"]'));
+    await surface.evaluate((pic) => {
       p.wall = "Haven";
       receive(["art", pic]);
       theme();
       dismiss();
     }, art);
-    await coast.waitForTimeout(200);
+    await surface.waitForTimeout(200);
     if (process.env.PREVIEW)
-      await coast.screenshot({ path: "../Liquid11.png" });
+      await surface.screenshot({ path: "../display42.png" });
     for (const width of [1920, 1280, 1024, 820]) {
-      await coast.setViewportSize({ width, height: 800 });
-      const [address, overflow, headerOver] = await coast.evaluate(() => {
+      await surface.setViewportSize({ width, height: 800 });
+      const [address, overflow, headerOver] = await surface.evaluate(() => {
         const rect = document.querySelector("#address").getBoundingClientRect();
         const main = document.querySelector("main"),
           bar = document.querySelector("#bar");
@@ -556,7 +491,7 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
       );
     }
     assert.deepEqual(
-      await coast.evaluate((pic) => {
+      await surface.evaluate((pic) => {
         const lazy = msg.filter((m) => m[0] === "localArt").length;
         wall("Local");
         paintWall();
@@ -572,12 +507,15 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
       }, art),
       [0, 1, true, true],
     );
-    await coast.click('[data-act="clearClosed"]');
-    assert.equal(await coast.locator(".closedPills button").count(), 0);
-    await coast.locator(".coastTile").first().click({ button: "middle" });
-    assert.equal(await coast.evaluate(() => tabs[1].sleep), true);
+    await surface.click('[data-act="clearClosed"]');
+    assert.equal(await surface.locator('[data-act="clearClosed"]').count(), 0);
+    await surface
+      .locator(".tile[data-url]")
+      .first()
+      .click({ button: "middle" });
+    assert.equal(await surface.evaluate(() => tabs[1].sleep), true);
     assert.deepEqual(
-      await coast.evaluate(() => {
+      await surface.evaluate(() => {
         const sample = Array.from({ length: 9 }, (_, i) =>
           add("https://s" + i + ".example.org/"),
         );
@@ -597,54 +535,54 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
       [4, false, false, false, false, true, true, true, true, false],
     );
     assert.deepEqual(
-      await coast.evaluate(() => {
+      await surface.evaluate(() => {
         settings(7);
         act("leanPreset");
         return [p.tabBudget, p.lazyRestore, p.deferBackground, p.fastText];
       }),
       [4, true, true, true],
     );
-    await coast.evaluate(() => {
+    await surface.evaluate(() => {
       dismiss();
       save();
       msg.length = 0;
       receive(["url", current.id, current.url, true]);
       receive(["blockBatch", [[current.id, 2, "blocked.example"]]]);
     });
-    await coast.waitForFunction(() => msg.some((m) => m[0] === "counters"));
+    await surface.waitForFunction(() => msg.some((m) => m[0] === "counters"));
     assert.deepEqual(
-      await coast.evaluate(() => [
+      await surface.evaluate(() => [
         msg.filter((m) => m[0] === "save").length,
         msg.find((m) => m[0] === "visit")[1].url,
         msg.find((m) => m[0] === "counters")[1].total,
       ]),
       [0, "https://s8.example.org/", 2],
     );
-    await coast.evaluate(() => {
+    await surface.evaluate(() => {
       p.block = false;
       p.cosmetic = false;
       p.allow = here();
       pop("shield");
     });
-    await coast.click('[data-act="repairBlock"]');
+    await surface.click('[data-act="repairBlock"]');
     assert.deepEqual(
-      await coast.evaluate(() => [p.block, p.cosmetic, p.allow]),
+      await surface.evaluate(() => [p.block, p.cosmetic, p.allow]),
       [true, true, ""],
     );
-    await coast.evaluate(() => settings(2));
-    await coast.selectOption('[data-pref="fingerprint"]', "Strict");
+    await surface.evaluate(() => settings(2));
+    await surface.selectOption('[data-pref="fingerprint"]', "Strict");
     assert.equal(
-      await coast.evaluate(
+      await surface.evaluate(
         () => msg.filter((m) => m[0] === "save").at(-1)[1].prefs.fingerprint,
       ),
       "Strict",
     );
-    await coast.keyboard.press("Escape");
-    await coast.keyboard.press("Control+Shift+n");
+    await surface.keyboard.press("Escape");
+    await surface.keyboard.press("Control+Shift+n");
     assert(
-      await coast.evaluate(() => msg.some((m) => m[0] === "privateWindow")),
+      await surface.evaluate(() => msg.some((m) => m[0] === "privateWindow")),
     );
-    await coast.close();
+    await surface.close();
     const secret = await browser.newPage({
       viewport: { width: 1180, height: 790 },
     });
@@ -1085,9 +1023,9 @@ const file = (name) => fs.readFileSync("ui/" + name, "utf8");
     assert.equal(await page.evaluate(() => p.wall), "Alpine");
     await page.keyboard.press("Control+,");
     for (let i = 0; i < 22; i++) await page.click('[data-cat="' + i + '"]');
-    assert.equal(await page.evaluate(() => groups.flat().length), 214);
+    assert.equal(await page.evaluate(() => groups.flat().length), 202);
     await page.click('[data-cat="17"]');
-    assert.equal(await page.evaluate(() => Object.keys(palettes).length), 33);
+    assert.equal(await page.evaluate(() => Object.keys(palettes).length), 32);
     await page.click('[data-pref="denyCamera"]');
     assert(
       await page.evaluate(
